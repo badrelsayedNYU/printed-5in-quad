@@ -1,0 +1,6 @@
+*.pdf binary
+*.png binary
+*.zip binary
+*.stl binary
+*.mat binary
+*.swb text eol=crlf
