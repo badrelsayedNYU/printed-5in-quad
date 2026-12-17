@@ -1,0 +1,146 @@
+Dim swApp As Object
+Const PD As String = "D:\SOILDWORKS HUB\Quadcopter\parts\components\"
+Const LOGF As String = "D:\SOILDWORKS HUB\Quadcopter\out\build.txt"
+' Datasheet-dimension stand-ins for the bought parts. Origin = mounting face centre, Y up, Z forward. mm in comments, m in calls.
+Sub LogLine(ByVal s As String)
+Open LOGF For Append As #9: Print #9, Now & " " & s: Close #9
+End Sub
+Function NewPart() As Object
+Dim m As Object
+Set m = swApp.NewDocument(swApp.GetUserPreferenceStringValue(8), 0, 0, 0)
+m.SketchManager.AddToDB = True
+Set NewPart = m
+End Function
+Sub SelPlane(m As Object, ByVal y0 As Double)
+m.ClearSelection2 True
+m.Extension.SelectByID2 "Top Plane", "PLANE", 0, 0, 0, False, 0, Nothing, 0
+If y0 > 0.000001 Then
+  Dim pl As Object
+  Set pl = m.FeatureManager.InsertRefPlane(8, y0, 0, 0, 0, 0)
+  m.ClearSelection2 True
+  pl.Select2 False, 0
+End If
+m.SketchManager.InsertSketch True
+End Sub
+Sub Ext(m As Object, ByVal hgt As Double)
+m.SketchManager.InsertSketch True
+m.FeatureManager.FeatureExtrusion3 True, False, False, 0, 0, hgt, 0, False, False, False, False, 0, 0, False, False, False, False, True, True, True, 0, 0, False
+End Sub
+Sub Box(m As Object, ByVal cx As Double, ByVal cz As Double, ByVal w As Double, ByVal d As Double, ByVal y0 As Double, ByVal hgt As Double)
+SelPlane m, y0
+m.SketchManager.CreateCenterRectangle cx, -cz, 0, cx + w / 2, -cz + d / 2, 0
+Ext m, hgt
+End Sub
+Sub Cyl(m As Object, ByVal cx As Double, ByVal cz As Double, ByVal r As Double, ByVal y0 As Double, ByVal hgt As Double)
+SelPlane m, y0
+m.SketchManager.CreateCircleByRadius cx, -cz, 0, r
+Ext m, hgt
+End Sub
+Sub Tube(m As Object, ByVal r1 As Double, ByVal r0 As Double, ByVal y0 As Double, ByVal hgt As Double)
+SelPlane m, y0
+m.SketchManager.CreateCircleByRadius 0, 0, 0, r1
+m.SketchManager.CreateCircleByRadius 0, 0, 0, r0
+Ext m, hgt
+End Sub
+Sub Done(m As Object, ByVal nm As String)
+m.SketchManager.AddToDB = False
+m.ForceRebuild3 False
+Dim e As Long, w As Long
+m.Extension.SaveAs3 PD & nm & ".SLDPRT", 0, 1, Nothing, Nothing, e, w
+LogLine "component " & nm & " err=" & e & " vol_mm3=" & Format(m.Extension.CreateMassProperty.Volume * 1E+09, "0")
+swApp.CloseDoc m.GetTitle
+End Sub
+
+' Detailed CNHL Black V2 6S 1100 pack: 35 x 75 x 39.5 mm (RaceDayQuads listing), rounded wrap (r3), label band,
+' 12 AWG leads to an XT60 and the 6S balance lead to a JST-XH plug. Leads leave the +Z end; the assembly turns it to the rear.
+Sub SelFront(m As Object, ByVal z0 As Double)
+m.ClearSelection2 True
+m.Extension.SelectByID2 "Front Plane", "PLANE", 0, 0, 0, False, 0, Nothing, 0
+Dim pl As Object
+Set pl = m.FeatureManager.InsertRefPlane(8, z0, 0, 0, 0, 0)
+m.ClearSelection2 True
+pl.Select2 False, 0
+m.SketchManager.InsertSketch True
+End Sub
+Sub RRect(m As Object, ByVal hw As Double, ByVal hd As Double, ByVal r As Double)
+Dim s As Object: Set s = m.SketchManager
+s.CreateLine -hw + r, -hd, 0, hw - r, -hd, 0
+s.CreateLine hw, -hd + r, 0, hw, hd - r, 0
+s.CreateLine hw - r, hd, 0, -hw + r, hd, 0
+s.CreateLine -hw, hd - r, 0, -hw, -hd + r, 0
+s.CreateArc hw - r, -hd + r, 0, hw - r, -hd, 0, hw, -hd + r, 0, 1
+s.CreateArc hw - r, hd - r, 0, hw, hd - r, 0, hw - r, hd, 0, 1
+s.CreateArc -hw + r, hd - r, 0, -hw + r, hd, 0, -hw, hd - r, 0, 1
+s.CreateArc -hw + r, -hd + r, 0, -hw, -hd + r, 0, -hw + r, -hd, 0, 1
+End Sub
+Sub Paint(m As Object, ByVal r As Double, ByVal g As Double, ByVal b As Double)
+Dim f As Object, fs As Variant, i As Integer, v(8) As Double
+v(0) = r: v(1) = g: v(2) = b: v(3) = 1: v(4) = 1: v(5) = 0.4: v(6) = 0.3: v(7) = 0: v(8) = 0
+Set f = m.FeatureByPositionReverse(0)
+fs = f.GetFaces
+If IsEmpty(fs) Then LogLine "paint: no faces on " & f.Name: Exit Sub
+For i = 0 To UBound(fs): fs(i).MaterialPropertyValues = v: Next i
+End Sub
+Sub B(m As Object, ByVal cx As Double, ByVal cz As Double, ByVal w As Double, ByVal d As Double, ByVal y0 As Double, ByVal hgt As Double, ByVal r As Double, ByVal g As Double, ByVal bl As Double)
+Box m, cx / 1000, cz / 1000, w / 1000, d / 1000, y0 / 1000, hgt / 1000: Paint m, r, g, bl
+End Sub
+Sub C(m As Object, ByVal cx As Double, ByVal cz As Double, ByVal rad As Double, ByVal y0 As Double, ByVal hgt As Double, ByVal r As Double, ByVal g As Double, ByVal bl As Double)
+Cyl m, cx / 1000, cz / 1000, rad / 1000, y0 / 1000, hgt / 1000: Paint m, r, g, bl
+End Sub
+Sub FC(m As Object, ByVal z0 As Double, ByVal cx As Double, ByVal cy As Double, ByVal rad As Double, ByVal L As Double, ByVal r As Double, ByVal g As Double, ByVal bl As Double)
+SelFront m, z0 / 1000: m.SketchManager.CreateCircleByRadius cx / 1000, cy / 1000, 0, rad / 1000: Ext m, L / 1000: Paint m, r, g, bl
+End Sub
+Sub main()
+On Error GoTo fail
+Set swApp = Application.SldWorks
+Dim m As Object, i As Integer, sx(3) As Double, sz(3) As Double
+sx(0) = 1: sz(0) = 1: sx(1) = -1: sz(1) = 1: sx(2) = -1: sz(2) = -1: sx(3) = 1: sz(3) = -1
+' Caddx Ratel 2 (19 x 19 x 20 body, D14 lens), origin at body bottom centre, lens +Z
+Set m = NewPart()
+B m, 0, 0, 19, 20, 0, 19, 0.08, 0.08, 0.09
+FC m, 10, 0, 9.5, 7, 6, 0.15, 0.15, 0.16
+FC m, 16, 0, 9.5, 4.5, 0.6, 0.05, 0.08, 0.22
+B m, 0, -10.75, 8, 1.5, 7.5, 4, 0.95, 0.95, 0.92
+Done m, "Camera_Caddx_Ratel2_detailed"
+' SpeedyBee TX800 VTX: 25 x 25 board, shield can, MMCX, 20 x 20 M2 grommets; origin board bottom centre
+Set m = NewPart()
+B m, 0, 0, 25, 25, 0, 1.6, 0.06, 0.06, 0.07
+B m, -1.5, 0, 17, 18, 1.6, 2.4, 0.75, 0.75, 0.78
+C m, 9.5, -9.5, 1.75, 1.6, 3.4, 0.85, 0.7, 0.3
+For i = 0 To 3: C m, sx(i) * 10, sz(i) * 10, 1.9, 1.6, 0.8, 0.45, 0.2, 0.6: Next i
+B m, 9.5, 8, 2, 1.5, 1.6, 0.6, 0.1, 0.35, 0.95
+Done m, "VTX_SpeedyBee_TX800_detailed"
+' SpeedyBee F405 V5 stack, soft mounted: ESC 45.6 x 44 + FC 41.6 x 39.4 on 30.5 M3, rubber grommets, 16 mm overall
+Set m = NewPart()
+B m, 0, 0, 45.6, 44, 0, 1.6, 0.05, 0.05, 0.06
+For i = 0 To 3
+  B m, sx(i) * 9, sz(i) * 6, 5, 6, 1.6, 1.1, 0.25, 0.25, 0.27
+  B m, sx(i) * 6, sz(i) * 14, 5, 6, 1.6, 1.1, 0.25, 0.25, 0.27
+  B m, sx(i) * 21.5, sz(i) * 8, 2.4, 9, 1.6, 0.3, 0.85, 0.65, 0.25
+  C m, sx(i) * 15.25, sz(i) * 15.25, 3.3, 0, 2.8, 0.45, 0.2, 0.6
+  C m, sx(i) * 15.25, sz(i) * 15.25, 2.5, 2.8, 6.6, 0.8, 0.65, 0.3
+  C m, sx(i) * 15.25, sz(i) * 15.25, 3.3, 9.4, 2.6, 0.45, 0.2, 0.6
+  C m, sx(i) * 15.25, sz(i) * 15.25, 2.75, 12, 2.6, 0.8, 0.8, 0.82
+Next i
+B m, 0, -19.5, 14, 4, 1.6, 0.4, 0.85, 0.65, 0.25
+B m, 0, 0, 41.6, 39.4, 9.8, 1.6, 0.06, 0.06, 0.07
+B m, 0, 0, 8, 8, 11.4, 1, 0.2, 0.2, 0.22
+B m, 6, 6, 3, 3, 11.4, 0.9, 0.2, 0.2, 0.22
+B m, -18.3, 0, 7, 9, 11.4, 3.2, 0.8, 0.8, 0.82
+B m, 12, -12, 3, 2, 11.4, 0.6, 0.95, 0.95, 0.95
+Done m, "Stack_SpeedyBee_F405_V5_detailed"
+' Stubby 5.8 GHz VTX antenna + SMA bulkhead jack; origin at the nut seat, antenna along +Y, jack is its own part (origin at its bottom, 13 long)
+Set m = NewPart()
+SelPlane m, 0: m.SketchManager.CreatePolygon 0, 0, 0, 0.0046, 0, 0, 6, True: Ext m, 0.006: Paint m, 0.85, 0.7, 0.3
+C m, 0, 0, 3, 6, 20, 0.1, 0.1, 0.1
+C m, 0, 0, 6, 26, 20, 0.12, 0.12, 0.13
+C m, 0, 0, 4.5, 46, 2, 0.2, 0.2, 0.22
+Done m, "VTX_Antenna_Stubby_SMA"
+Dim mm As Object
+Set mm = NewPart()
+C mm, 0, 0, 3.1, 0, 13, 0.85, 0.7, 0.3
+Done mm, "SMA_Bulkhead_Jack"
+Exit Sub
+fail:
+LogLine "details ERROR " & Err.Number & " " & Err.Description
+End Sub
