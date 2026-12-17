@@ -1,0 +1,8 @@
+*.SLDPRT
+*.SLDASM
+*.SLDDRW
+~$*
+*.rst
+*.full
+*.esav
+*.emat

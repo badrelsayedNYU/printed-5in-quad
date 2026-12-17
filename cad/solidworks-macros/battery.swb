@@ -1,0 +1,100 @@
+Dim swApp As Object
+Const PD As String = "D:\SOILDWORKS HUB\Quadcopter\parts\components\"
+Const LOGF As String = "D:\SOILDWORKS HUB\Quadcopter\out\build.txt"
+' Datasheet-dimension stand-ins for the bought parts. Origin = mounting face centre, Y up, Z forward. mm in comments, m in calls.
+Sub LogLine(ByVal s As String)
+Open LOGF For Append As #9: Print #9, Now & " " & s: Close #9
+End Sub
+Function NewPart() As Object
+Dim m As Object
+Set m = swApp.NewDocument(swApp.GetUserPreferenceStringValue(8), 0, 0, 0)
+m.SketchManager.AddToDB = True
+Set NewPart = m
+End Function
+Sub SelPlane(m As Object, ByVal y0 As Double)
+m.ClearSelection2 True
+m.Extension.SelectByID2 "Top Plane", "PLANE", 0, 0, 0, False, 0, Nothing, 0
+If y0 > 0.000001 Then
+  Dim pl As Object
+  Set pl = m.FeatureManager.InsertRefPlane(8, y0, 0, 0, 0, 0)
+  m.ClearSelection2 True
+  pl.Select2 False, 0
+End If
+m.SketchManager.InsertSketch True
+End Sub
+Sub Ext(m As Object, ByVal hgt As Double)
+m.SketchManager.InsertSketch True
+m.FeatureManager.FeatureExtrusion3 True, False, False, 0, 0, hgt, 0, False, False, False, False, 0, 0, False, False, False, False, True, True, True, 0, 0, False
+End Sub
+Sub Box(m As Object, ByVal cx As Double, ByVal cz As Double, ByVal w As Double, ByVal d As Double, ByVal y0 As Double, ByVal hgt As Double)
+SelPlane m, y0
+m.SketchManager.CreateCenterRectangle cx, -cz, 0, cx + w / 2, -cz + d / 2, 0
+Ext m, hgt
+End Sub
+Sub Cyl(m As Object, ByVal cx As Double, ByVal cz As Double, ByVal r As Double, ByVal y0 As Double, ByVal hgt As Double)
+SelPlane m, y0
+m.SketchManager.CreateCircleByRadius cx, -cz, 0, r
+Ext m, hgt
+End Sub
+Sub Tube(m As Object, ByVal r1 As Double, ByVal r0 As Double, ByVal y0 As Double, ByVal hgt As Double)
+SelPlane m, y0
+m.SketchManager.CreateCircleByRadius 0, 0, 0, r1
+m.SketchManager.CreateCircleByRadius 0, 0, 0, r0
+Ext m, hgt
+End Sub
+Sub Done(m As Object, ByVal nm As String)
+m.SketchManager.AddToDB = False
+m.ForceRebuild3 False
+Dim e As Long, w As Long
+m.Extension.SaveAs3 PD & nm & ".SLDPRT", 0, 1, Nothing, Nothing, e, w
+LogLine "component " & nm & " err=" & e & " vol_mm3=" & Format(m.Extension.CreateMassProperty.Volume * 1E+09, "0")
+swApp.CloseDoc m.GetTitle
+End Sub
+
+' Detailed CNHL Black V2 6S 1100 pack: 35 x 75 x 39.5 mm (RaceDayQuads listing), rounded wrap (r3), label band,
+' 12 AWG leads to an XT60 and the 6S balance lead to a JST-XH plug. Leads leave the +Z end; the assembly turns it to the rear.
+Sub SelFront(m As Object, ByVal z0 As Double)
+m.ClearSelection2 True
+m.Extension.SelectByID2 "Front Plane", "PLANE", 0, 0, 0, False, 0, Nothing, 0
+Dim pl As Object
+Set pl = m.FeatureManager.InsertRefPlane(8, z0, 0, 0, 0, 0)
+m.ClearSelection2 True
+pl.Select2 False, 0
+m.SketchManager.InsertSketch True
+End Sub
+Sub RRect(m As Object, ByVal hw As Double, ByVal hd As Double, ByVal r As Double)
+Dim s As Object: Set s = m.SketchManager
+s.CreateLine -hw + r, -hd, 0, hw - r, -hd, 0
+s.CreateLine hw, -hd + r, 0, hw, hd - r, 0
+s.CreateLine hw - r, hd, 0, -hw + r, hd, 0
+s.CreateLine -hw, hd - r, 0, -hw, -hd + r, 0
+s.CreateArc hw - r, -hd + r, 0, hw - r, -hd, 0, hw, -hd + r, 0, 1
+s.CreateArc hw - r, hd - r, 0, hw, hd - r, 0, hw - r, hd, 0, 1
+s.CreateArc -hw + r, hd - r, 0, -hw + r, hd, 0, -hw, hd - r, 0, 1
+s.CreateArc -hw + r, -hd + r, 0, -hw, -hd + r, 0, -hw + r, -hd, 0, 1
+End Sub
+Sub Paint(m As Object, ByVal r As Double, ByVal g As Double, ByVal b As Double)
+Dim f As Object, fs As Variant, i As Integer, v(8) As Double
+v(0) = r: v(1) = g: v(2) = b: v(3) = 1: v(4) = 1: v(5) = 0.4: v(6) = 0.3: v(7) = 0: v(8) = 0
+Set f = m.FeatureByPositionReverse(0)
+fs = f.GetFaces
+If IsEmpty(fs) Then LogLine "paint: no faces on " & f.Name: Exit Sub
+For i = 0 To UBound(fs): fs(i).MaterialPropertyValues = v: Next i
+End Sub
+Sub main()
+On Error GoTo fail
+Set swApp = Application.SldWorks
+Dim m As Object
+Set m = NewPart()
+SelPlane m, 0: RRect m, 0.0175, 0.0375, 0.003: Ext m, 0.0395: Paint m, 0.08, 0.08, 0.09          ' cell pack in black wrap
+SelPlane m, 0.008: RRect m, 0.0178, 0.0378, 0.0033: Ext m, 0.022: Paint m, 0.85, 0.3, 0.08      ' printed label band
+SelFront m, 0.0375: m.SketchManager.CreateCircleByRadius -0.0087, 0.03, 0, 0.0019: Ext m, 0.032: Paint m, 0.75, 0.05, 0.05   ' + lead
+SelFront m, 0.0375: m.SketchManager.CreateCircleByRadius -0.0023, 0.03, 0, 0.0019: Ext m, 0.032: Paint m, 0.05, 0.05, 0.05   ' - lead
+SelFront m, 0.0695: m.SketchManager.CreateCenterRectangle -0.0055, 0.03, 0, -0.0055 + 0.00775, 0.03 + 0.0041, 0: Ext m, 0.016: Paint m, 0.95, 0.8, 0.1  ' XT60
+SelFront m, 0.0375: m.SketchManager.CreateCenterRectangle 0.0105, 0.034, 0, 0.0105 + 0.0044, 0.034 + 0.0007, 0: Ext m, 0.02: Paint m, 0.8, 0.8, 0.8   ' balance ribbon
+SelFront m, 0.0575: m.SketchManager.CreateCenterRectangle 0.0105, 0.034, 0, 0.0105 + 0.00775, 0.034 + 0.003, 0: Ext m, 0.006: Paint m, 0.97, 0.97, 0.95  ' JST-XH 7-pin
+Done m, "Battery_CNHL_6S_1100_detailed"
+Exit Sub
+fail:
+LogLine "battery ERROR " & Err.Number & " " & Err.Description
+End Sub

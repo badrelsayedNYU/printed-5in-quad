@@ -1,0 +1,57 @@
+' Adds mate references: MotorAxis + BellTop (19.3 mm above the motor base, from the bell body box) in the motor part;
+' PropAxis (bore) + HubBase (98 mm2 motor-side hub face) in both prop parts. The GrabCAD faces on the motor are all
+' B-spline, so the shaft face can't take a concentric mate directly.
+Sub L(s As String)
+Open "D:\SOILDWORKS HUB\Quadcopter\out\build.txt" For Append As #9: Print #9, Now & " refs: " & s: Close #9
+End Sub
+Function Named(m As Object, ByVal nm As String) As Boolean
+Dim f As Object: Set f = m.FeatureByPositionReverse(0)
+If f Is Nothing Then Named = False: Exit Function
+f.Name = nm: Named = True
+End Function
+Sub main()
+On Error GoTo fail
+Dim sw As Object, m As Object, e As Long, w As Long, k As Integer, b As Variant, f As Variant, i As Integer, s As Object, p As Variant, ok As Boolean
+Set sw = Application.SldWorks
+Set m = sw.OpenDoc6("D:\SOILDWORKS HUB\Quadcopter\parts\vendor\Motor_XING2_2207_GrabCAD.SLDPRT", 1, 1, "", e, w)
+If m.FeatureByName("MotorAxis") Is Nothing Then
+  m.ClearSelection2 True
+  m.Extension.SelectByID2 "Right Plane", "PLANE", 0, 0, 0, False, 0, Nothing, 0
+  m.Extension.SelectByID2 "Top Plane", "PLANE", 0, 0, 0, True, 0, Nothing, 0
+  ok = m.InsertAxis2(True): L "motor axis " & ok & " " & Named(m, "MotorAxis")
+  m.ClearSelection2 True
+  m.Extension.SelectByID2 "Front Plane", "PLANE", 0, 0, 0, False, 0, Nothing, 0
+  Dim pl As Object: Set pl = m.FeatureManager.InsertRefPlane(8, 0.0193, 0, 0, 0, 0)
+  If pl Is Nothing Then L "BellTop FAILED" Else pl.Name = "BellTop": L "BellTop ok"
+  m.Save3 1, e, w
+End If
+Dim pp As Variant: pp = Array("D:\SOILDWORKS HUB\Quadcopter\parts\vendor\Prop_Gemfan_51466_CW.SLDPRT", "D:\SOILDWORKS HUB\Quadcopter\parts\vendor\Prop_Gemfan_51466_CCW.SLDPRT")
+For k = 0 To 1
+  Set m = sw.OpenDoc6(pp(k), 1, 1, "", e, w)
+  If m.FeatureByName("PropAxis") Is Nothing Then
+    b = m.GetBodies2(0, False): f = b(0).GetFaces
+    Dim bore As Object, base As Object
+    Set bore = Nothing: Set base = Nothing
+    For i = 0 To UBound(f)
+      Set s = f(i).GetSurface
+      If s.IsCylinder Then
+        p = s.CylinderParams
+        If Abs(p(6) - 0.0025) < 0.0001 Then Set bore = f(i)
+      ElseIf s.IsPlane Then
+        If Abs(f(i).GetArea * 1000000# - 98.4) < 1 Then Set base = f(i)
+      End If
+    Next i
+    m.ClearSelection2 True
+    bore.Select4 False, Nothing
+    ok = m.InsertAxis2(True): L pp(k) & " axis " & ok & " " & Named(m, "PropAxis")
+    m.ClearSelection2 True
+    base.Select4 False, Nothing
+    Set pl = m.FeatureManager.InsertRefPlane(4, 0, 0, 0, 0, 0)
+    If pl Is Nothing Then L "HubBase FAILED" Else pl.Name = "HubBase": L "HubBase ok"
+    m.Save3 1, e, w
+  End If
+Next k
+Exit Sub
+fail:
+L "ERROR " & Err.Number & " " & Err.Description
+End Sub
