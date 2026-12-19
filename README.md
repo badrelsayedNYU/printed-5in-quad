@@ -2,7 +2,9 @@
 
 This is a 5-inch, 6S FPV quad whose frame prints in one piece on a Stratasys F370 (ABS with QSR soluble support).
 The flight stack and battery ride inside an enclosed centre pod. The pod sits on the same plane as the arms, so the frame is mirror-symmetric top to bottom.
-The frame shape is generated in MATLAB from smooth-blended truss members, then checked in Ansys MAPDL and assembled in SolidWorks with real vendor CAD.
+A 3D topology optimization study in MATLAB showed where the frame needs material. I turned that layout into smooth-blended truss members, checked them in Ansys MAPDL and assembled the drone in SolidWorks with vendor CAD where it was available.
+
+In simulation, the frame passes all four load cases with a safety factor of at least 2.0.
 
 ![Rev 4 assembly](images/Quad_Pod4_Isometric.png)
 
@@ -25,6 +27,14 @@ Click one for the MP4. The simulation MP4s are 60 fps and the SolidWorks ones ar
 - **Current design:** rev 4, with frame mass 166 g ABS plus a 6 g clear canopy. Motors sit on a 159.1 mm square, which is a 225 mm diagonal.
 - **Not built or flown yet.** Motor thrust is an estimate, because the maker doesn't publish it.
 - **Material:** PC-ABS would add margin, but it isn't confirmed to be stocked at the MakerSpace yet.
+
+## Topology study
+
+The study (`cad/generator/quad_pod.m`) is a 3D SIMP optimization in MATLAB. It finds the stiffest layout for a set amount of ABS under four load cases: full thrust, yaw torque, a crash on one arm, and a hard battery hit.
+
+![topology study result](results/plots/topology_study.png)
+
+The result was an H-shaped layout, with arms running to the corners of a central pod. It was not used directly: the solver left thin strips that looked stiff at its coarse mesh but sagged 24 mm in Ansys. Rev 1 kept the layout and rebuilt it as round struts with real depth, sized against Ansys. Revs 2 to 4 developed that truss by hand around the enclosed pod, so the final frame is guided by the study and is not a direct optimizer output.
 
 ## How the design got here
 
@@ -88,11 +98,12 @@ Other checks, all done in MATLAB on the frame field:
 | `print/Frame_Pod4_F370_stl.zip` | **Print file**: watertight, smoothed STL of the rev 4 frame |
 | `print/Canopy_Pod4.stl` | Canopy print file |
 | `cad/generator/pod_v4.m` | Rev 4 frame generator (smooth-union truss, outputs an STL and a field `.mat`). `pod_v3.m`, `pod_v2.m` and `pod_truss.m` are the earlier revisions |
+| `cad/generator/quad_pod.m` | 3D SIMP topology study that set the frame layout |
 | `cad/generator/validate_pod4.m`, `voxel_apdl.m` | Build the Ansys MAPDL deck from the frame field: voxel mesh, loads, masses, modal analysis |
 | `cad/generator/fit_pod4.m` | Fit and prop clearance checks |
 | `cad/generator/pod_sw_stl.m` | Watertight, smoothed STL for SolidWorks and for printing (voxel-contact bridging plus Taubin smoothing) |
 | `cad/solidworks-macros/` | VBA macros: canopy, detailed component models, colours, M2 canopy screws, assembly builder, prop mates, motion study and exploded view, video frames, frame check |
-| `cad/scene/` | Navy-gray background and the white, dark green and canopy appearances used by `colors4.swb` |
+| `cad/scene/` | Navy-gray background and the dark gray, yellow, black and canopy appearances used by `colors4.swb` |
 | `cad/placements/place_pod4.csv` | Position and rotation of every part in the assembly (mm) |
 | `results/ansys/` | Rev 4 MAPDL deck (`pod4.inp`) and result files for all four revisions |
 | `results/make_plots.m` | Rebuilds the plots in `results/plots/` |
@@ -104,10 +115,25 @@ The native SolidWorks files (`Quad_Pod4.SLDASM` and its parts) are kept outside 
 
 ## Parts
 
-The parts list is in [docs/Quad_Components_BOM.pdf](docs/Quad_Components_BOM.pdf). The drone costs about $445, or about $660 with a radio, charger and goggles.
+Prices are from RaceDayQuads on 2026-12-16. Links and notes are in [docs/Quad_Components_BOM.pdf](docs/Quad_Components_BOM.pdf).
+
+| Part | Pick | Qty | Total |
+|---|---|---|---|
+| Motors | iFlight Xing-E PRO 2207 1800KV | 4 | $81.96 |
+| FC + ESC stack | iFlight Blitz ATF435 E55S, 55 A 4-in-1 | 1 | $116.99 |
+| Props | Gemfan Hurricane MCK 51466-3 V2, 4-pack | 2 | $9.98 |
+| Battery | CNHL Black Series V2 6S 1100 mAh, XT60 | 2 | $65.98 |
+| FPV camera | Foxeer Predator V5 Micro (analog) | 1 | $44.49 |
+| VTX | TBS Unify Pro V3 5.8 GHz | 1 | $47.99 |
+| Receiver | RadioMaster RP1 V2 ELRS 2.4 GHz | 1 | $24.99 |
+| Strap, M3 bolts and nuts | RDQ strap 3-pack, M3 kit, nylocks | | $22.08 |
+| Frame print | ABS on the Stratasys F370 (estimate) | 1 | $50.00 |
+| **Drone total** | | | **about $465** |
+| Radio, charger, goggles | RadioMaster Pocket, Hota T6, analog goggles (estimate) | | $215.98 |
+| **With ground gear** | | | **about $680** |
 
 - **CAD stand-ins:** the CAD uses a SpeedyBee F405 V5 stack, a Caddx Ratel 2 camera and a SpeedyBee TX800 VTX. The BOM substitutes in-stock parts with the same mounts: a 30.5 mm stack, a 19 mm micro camera and a 20 × 20 VTX.
-- **Missing from the BOM:** the frame also needs an MMCX-to-SMA pigtail, a stubby 5.8 GHz SMA antenna, 4 × M3 heat-set inserts, 4 × M2 heat-set inserts with 4 low-head M2 screws, and 8 stack grommets.
+- **Not priced yet:** the drone also needs an MMCX-to-SMA pigtail, a stubby 5.8 GHz SMA antenna, 4 × M3 heat-set inserts, 4 × M2 heat-set inserts with 4 low-head M2 screws, and 8 stack grommets.
 
 Weight estimate:
 
@@ -122,11 +148,20 @@ Weight estimate:
 | Strap, screws, wiring | 35 g |
 | **All-up** | **about 615 g** |
 
-Thrust-to-weight is about 9:1, if each motor gives about 1.4 kg. That figure is unverified.
+### Performance estimate
+
+These are hand calculations, not flight tests.
+
+| Figure | Estimate | Based on |
+|---|---|---|
+| Thrust-to-weight | about 9:1 | 1.4 kg of thrust per motor, which the maker doesn't publish |
+| Hover thrust | about 11% of maximum | 615 g all-up |
+| Hover power | about 110 W | momentum theory (41 W ideal), assuming 50% prop and 75% motor and ESC efficiency |
+| Hover time | about 10 min | one 6S 1100 mAh pack, using 80% of it. Hard flying will be much shorter |
 
 ## Printing (Stratasys F370)
 
-- **Material:** ABS-M30 with QSR soluble support. PC-ABS is tougher, if it's stocked.
+- **Material:** ABS-M30 in black or dark gray, with QSR soluble support. PC-ABS is tougher, if it's stocked.
 - **Layers and infill:** 0.254 mm layers, solid infill. The truss members are only 6 to 8 mm across.
 - **Orientation:** lay the frame flat, with the arm plane parallel to the tray. The part is about 187 × 187 × 85 mm, so it fits the tray.
 - **Support:** dissolve it fully, including inside the battery bay and the coax tube.
@@ -138,7 +173,7 @@ Thrust-to-weight is about 9:1, if each motor gives about 1.4 kg. That figure is 
 
 1. Dissolve all the support and let the frame dry fully.
 2. Sand the visible faces with 220, then 400 grit.
-3. For gloss, either spray filler primer, gloss white and clear coat, or smooth the ABS with acetone vapour.
+3. For gloss, either spray filler primer, gloss black or dark gray and clear coat, or smooth the ABS with acetone vapour.
 4. Acetone is flammable and softens ABS. Only do it with MakerSpace staff approval, in ventilation, with no heat source nearby, and try a scrap piece first. It rounds off the sharp facets and can shrink the insert holes, so paint keeps the faceted look better.
 5. Fit the heat-set inserts after finishing. Keep the canopy away from acetone.
 
