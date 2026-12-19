@@ -1,0 +1,68 @@
+' Adds to Quad_Pod4: study "Props spinning" (4 rotary motors, props-in directions), an exploded view,
+' played with Animate explode / collapse (CreateByExplode returned True but added no motion in SW 2027). Animation studies only: nothing is simulated and no geometry changes.
+Sub L(s As String)
+Open "D:\SOILDWORKS HUB\Quadcopter\out\build.txt" For Append As #9: Print #9, Now & " motion: " & s: Close #9
+End Sub
+Sub Boom(a As Object, cf As Object, names As Variant, ByVal dist As Double, ByVal ax As Long, ByVal rev As Boolean)
+Dim i As Integer, e As Long, st As Object, ok As Boolean
+a.ClearSelection2 True
+For i = 0 To UBound(names)
+  ok = a.Extension.SelectByID2(names(i) & "@Quad_Pod4", "COMPONENT", 0, 0, 0, True, 1, Nothing, 0)
+  If Not ok Then L "cannot select " & names(i)
+Next i
+Set st = cf.AddExplodeStep2(dist / 1000, ax, rev, 0, -1, False, False, False, e)
+L "explode " & names(0) & " ok=" & (Not st Is Nothing) & " err=" & e
+End Sub
+Sub main()
+On Error GoTo fail
+Dim sw As Object, a As Object, mg As Object, s As Object, d As Object, f As Object, c As Object, e As Long, w As Long, i As Integer, q As Variant
+Set sw = Application.SldWorks
+Set a = sw.OpenDoc6("D:\SOILDWORKS HUB\Quadcopter\Quad_Pod4.SLDASM", 2, 1, "", e, w)
+Set mg = a.Extension.GetMotionStudyManager
+L "manager " & (Not mg Is Nothing) & " studies " & mg.GetMotionStudyCount
+L "old studies removed: " & mg.DeleteMotionStudy("Props spinning") & mg.DeleteMotionStudy("Take apart")
+a.ShowNamedView2 "*Isometric", 7: a.ViewZoomtofit2
+Set s = mg.CreateMotionStudy: s.Name = "Props spinning"
+s.StudyType = 1
+L "activate " & s.Activate & " duration " & s.SetDuration(8)
+Dim pr As Variant: pr = Array("Prop_Gemfan_51466_CW_orange-1", "Prop_Gemfan_51466_CCW_orange-1", "Prop_Gemfan_51466_CW_orange-2", "Prop_Gemfan_51466_CCW_orange-2")
+Dim v As Variant: v = s.GetMotionFeatures       ' SW 2027 keeps the motors when a study is deleted, so reuse them if they exist
+If IsEmpty(v) Then
+  For i = 0 To 3
+    Set c = a.GetComponentByName(pr(i))
+    Set d = s.CreateDefinition(78)
+    Set d.Location = c.FeatureByName("PropAxis").GetSpecificFeature2
+    Set d.DirectionReference = c.FeatureByName("PropAxis").GetSpecificFeature2
+    d.ConstantSpeedMotor 240
+    Set f = s.CreateFeature(d)
+    L pr(i) & " motor " & (Not f Is Nothing)
+  Next i
+  v = s.GetMotionFeatures
+End If
+For i = 0 To UBound(v)                          ' reversing only works as an edit; CW props must turn clockwise from above (motion_check.swb)
+  Set f = v(i): Set d = f.GetDefinition
+  d.ReverseDirection = True: d.ConstantSpeedMotor 240
+  L f.Name & " edit " & f.ModifyDefinition(d, a, Nothing) & " rev " & f.GetDefinition.ReverseDirection & " v " & f.GetDefinition.Velocity
+Next i
+L "calc " & s.Calculate & " len " & s.GetDuration
+' exploded view (assembly triad: 0 = X, 1 = Y up, 2 = Z front)
+Dim cf As Object: Set cf = a.ConfigurationManager.ActiveConfiguration
+If a.GetExplodedViewCount2(cf.Name) = 0 Then
+  L "exploded view " & a.CreateExplodedView
+  L "drop automatic step " & cf.DeleteExplodeStep("Chain1")     ' SW adds a step that scatters all 17 parts
+  Boom a, cf, pr, 60, 1, False
+  Boom a, cf, Array("Motor_XING2_2207_GrabCAD-1", "Motor_XING2_2207_GrabCAD-2", "Motor_XING2_2207_GrabCAD-3", "Motor_XING2_2207_GrabCAD-4"), 25, 1, False
+  Boom a, cf, Array("Screw_M2x5_button-1", "Screw_M2x5_button-2", "Screw_M2x5_button-3", "Screw_M2x5_button-4"), 105, 1, False
+  Boom a, cf, Array("Canopy_Pod4-1"), 90, 1, False
+  Boom a, cf, Array("VTX_SpeedyBee_TX800_detailed-1"), 65, 1, False
+  Boom a, cf, Array("Stack_SpeedyBee_F405_V5_detailed-1"), 40, 1, False
+  Boom a, cf, Array("Battery_CNHL_6S_1100_detailed-1"), 120, 2, True
+  Boom a, cf, Array("Camera_Caddx_Ratel2_detailed-1"), 40, 2, False
+End If
+Dim en As Variant: en = a.GetExplodedViewNames2(cf.Name)
+L "explode/collapse " & a.ShowExploded2(True, en(0)) & a.ShowExploded2(False, en(0)) & " steps " & cf.GetNumberOfExplodeSteps
+a.ClearSelection2 True
+Exit Sub
+fail:
+L "ERROR " & Err.Number & " " & Err.Description
+End Sub
