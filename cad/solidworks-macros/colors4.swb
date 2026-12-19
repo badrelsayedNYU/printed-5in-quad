@@ -1,6 +1,6 @@
 ' Colour scheme and background for Quad_Pod4, set on the assembly's components (the part files are not touched).
 ' KEEP = scheme left on the model and saved; SHOTS = True also saves a 1280x720 picture of every scheme.
-Const KEEP As Integer = 6
+Const KEEP As Integer = 7
 Const SHOTS As Boolean = False
 Const SCR As String = "D:\SOILDWORKS HUB\Quadcopter\out\scheme_"
 Dim a As Object
@@ -26,11 +26,13 @@ Dim s As Variant, i As Integer
 s = Array(RGB(178, 184, 192), RGB(20, 45, 80), RGB(0, 190, 235), RGB(178, 184, 192), RGB(30, 30, 35), RGB(255, 90, 5), _
  RGB(95, 100, 108), RGB(25, 25, 30), RGB(225, 15, 25), RGB(95, 100, 108), RGB(20, 40, 30), RGB(140, 235, 10), _
  RGB(22, 45, 100), RGB(25, 30, 45), RGB(255, 185, 10), _
- RGB(178, 184, 192), RGB(18, 42, 30), RGB(5, 62, 30))
+ RGB(178, 184, 192), RGB(18, 42, 30), RGB(5, 62, 30), _
+ RGB(40, 42, 46), RGB(25, 26, 30), RGB(255, 190, 0))
 i = 3 * (k - 1)
 Look Array("Frame_Pod4-1"), s(i), 0
 Look Array("Canopy_Pod4-1"), s(i + 1), 0.45
 Look Array("Prop_Gemfan_51466_CW_orange-1", "Prop_Gemfan_51466_CW_orange-2", "Prop_Gemfan_51466_CCW_orange-1", "Prop_Gemfan_51466_CCW_orange-2"), s(i + 2), 0
+Look Array("Motor_XING2_2207_GrabCAD-1", "Motor_XING2_2207_GrabCAD-2", "Motor_XING2_2207_GrabCAD-3", "Motor_XING2_2207_GrabCAD-4"), RGB(20, 20, 22), 0   ' black in every scheme
 a.GraphicsRedraw2
 End Sub
 Sub main()
@@ -42,7 +44,7 @@ L "scene " & a.Extension.InsertScene("D:\SOILDWORKS HUB\Quadcopter\scene\Navy gr
 a.ClearSelection2 True: a.ShowNamedView2 "*Isometric", 7: a.ViewZoomtofit2: a.ActiveView.ZoomByFactor 1.45: a.GraphicsRedraw2
 If SHOTS Then
   a.SaveBMP SCR & "0.bmp", 1280, 720
-  For k = 1 To 6: Scheme k: a.SaveBMP SCR & k & ".bmp", 1280, 720: Next k
+  For k = 1 To 7: Scheme k: a.SaveBMP SCR & k & ".bmp", 1280, 720: Next k
 End If
 Scheme KEEP
 L "kept " & KEEP & " save " & a.Save3(1, e, w) & " err " & e

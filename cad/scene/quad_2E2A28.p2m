@@ -1,4 +1,4 @@
-"col1" 0.698 0.722 0.753
+"col1" 0.157 0.165 0.180
 "diffuse_factor" 1
 "illum" "model_3.p2a"
 "num_cols" 1
@@ -7,5 +7,5 @@
 "specular_color" 1 1 1
 "specular_factor" 0.5
 "swP2M" on
-"sw_shader" quadc0b8b2
+"sw_shader" quad2e2a28
 "transparency" 0.00
