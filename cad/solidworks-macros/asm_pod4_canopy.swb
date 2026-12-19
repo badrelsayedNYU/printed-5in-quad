@@ -13,7 +13,7 @@ LogLine "pod asm start"
 On Error GoTo fail
 Set swApp = Application.SldWorks
 Dim a As Object, ln As String, p() As String, f As Integer, n As Integer, e As Long, w As Long, i As Integer, q As Integer
-Dim nm(20) As String, tr(20 * 16 - 1) As Double, pd As Object
+Dim nm(30) As String, tr(30 * 16 - 1) As Double, pd As Object
 f = FreeFile: Open PLACE For Input As #f
 Do While Not EOF(f)
   Line Input #f, ln

@@ -1,0 +1,63 @@
+' Saves 1920x1080 bitmaps (30 fps) for the MP4s while orbiting the view about the vertical axis. make_videos.m turns them into MP4.
+' Spin: steps the "Props spinning" study. Apart: drives the exploded view one step at a time; every state is shot twice, once for
+' the way out and once for the way back, because moving a step takes SolidWorks about 2.5 s.
+Const OUTD As String = "D:\SOILDWORKS HUB\Quadcopter\out\frames\"
+Dim a As Object, v As Object, o As Object, t As Object, sc As Double
+Sub Lg(s As String)
+Open "D:\SOILDWORKS HUB\Quadcopter\out\build.txt" For Append As #9: Print #9, "fr " & s: Close #9
+End Sub
+Sub Home(ByVal z As Double, ByVal dx As Double, ByVal dy As Double)
+a.ClearSelection2 True: a.ViewDisplayShaded
+a.ShowNamedView2 "*Isometric", 7: a.ViewZoomtofit2
+Set v = a.ActiveView: v.ZoomByFactor z: v.TranslateBy dx, dy
+Set o = v.Orientation3: Set t = v.Translation3: sc = v.Scale2
+End Sub
+Sub Shot(nm As String, ByVal i As Integer, ByVal ang As Double)
+v.Orientation3 = o: v.Scale2 = sc: v.Translation3 = t
+v.RotateAboutAxis ang, 0, 0, 0, 0, 1, 0
+a.GraphicsRedraw2
+a.SaveBMP OUTD & nm & "\" & Format(i, "0000") & ".bmp", 1920, 1080
+End Sub
+Sub main()
+Dim mg As Object, s As Object, cf As Object, st As Object, en As Variant, ok As Boolean, i As Integer, k As Integer, n As Integer, q As Integer
+Dim d(1 To 8) As Double, u As Double, tot As Integer
+On Error GoTo fail
+Set a = Application.SldWorks.ActiveDoc
+Set mg = a.Extension.GetMotionStudyManager: Set cf = a.ConfigurationManager.ActiveConfiguration
+en = a.GetExplodedViewNames2(cf.Name): ok = a.ShowExploded2(False, en(0))
+Set s = mg.GetMotionStudy("Props spinning"): ok = s.Activate: ok = s.SetTime(0)
+Home 1.3, -0.042, 0.003
+For i = 0 To 239 Step 1
+  ok = s.SetTime(i / 30): Shot "spin", i, 6.2831853 * i / 240
+Next i
+ok = s.SetTime(0)
+Lg "spin done"
+ok = mg.GetMotionStudy("Motion Study 1").Activate
+Const NS As Integer = 18, HOLD As Integer = 45
+tot = 2 * 8 * NS + HOLD
+Home 0.95, -0.045, -0.02
+ok = a.ShowExploded2(True, en(0))
+For k = 1 To 8
+  Set st = cf.GetExplodeStep(k - 1): d(k) = st.ExplodeDistance: st.ExplodeDistance = 0.00001
+Next k
+For k = 1 To 8
+  Set st = cf.GetExplodeStep(k - 1)
+  For q = 1 To NS Step 1
+    u = q / NS: u = u * u * (3 - 2 * u)
+    st.ExplodeDistance = d(k) * u
+    n = (k - 1) * NS + q - 1
+    Shot "apart", n, 0.9 * n / tot: Shot "apart", tot - 1 - n, 0.9 * (tot - 1 - n) / tot
+  Next q
+  st.ExplodeDistance = d(k)
+Next k
+For n = 8 * NS To 8 * NS + HOLD - 1 Step 1
+  Shot "apart", n, 0.9 * n / tot
+Next n
+ok = a.ShowExploded2(False, en(0))
+Lg "apart done, frames " & tot
+Exit Sub
+fail:
+Dim er As String: er = Err.Number & " " & Err.Description
+Close #9
+Lg "ERROR " & er & " at step " & k & " frame " & n
+End Sub

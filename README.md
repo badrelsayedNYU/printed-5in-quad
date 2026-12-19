@@ -10,6 +10,16 @@ The frame shape is generated in MATLAB from smooth-blended truss members, then c
 |---|---|---|
 | ![side](images/Quad_Pod4_Right.png) | ![top](images/Quad_Pod4_Top.png) | ![rear](images/Quad_Pod4_Rear.png) |
 
+## Videos
+
+| SolidWorks: props spinning | SolidWorks: take apart |
+|---|---|
+| [![props](videos/props_spinning.gif)](videos/Quad_Pod4_props_spinning.mp4) | [![take apart](videos/take_apart.gif)](videos/Quad_Pod4_take_apart.mp4) |
+| **Ansys: load cases** | **Ansys: vibration modes** |
+| [![loads](videos/load_cases.gif)](videos/Sim_load_cases.mp4) | [![modes](videos/vibration_modes.gif)](videos/Sim_vibration_modes.mp4) |
+
+Click one for the MP4. The simulation MP4s are 60 fps and the SolidWorks ones are 30 fps. Props are slowed to about 108 rpm. Simulation movement is exaggerated: each load case shows its real size and scale, and mode shapes have no real size.
+
 ## Status
 
 - **Current design:** rev 4, with frame mass 166 g ABS plus a 6 g clear canopy. Motors sit on a 159.1 mm square, which is a 225 mm diagonal.
@@ -37,7 +47,7 @@ Rev 3 upgrades:
 
 Rev 4 changes:
 
-1. The stack bay roof is open. A separate 1.5 mm faceted canopy drops into it and screws down with 4 × M2.
+1. The stack bay roof is open. A separate 1.5 mm faceted canopy drops into it and screws down with 4 × M2 (modelled as M2 × 5 button heads).
 2. The pod panels are chamfered and the truss bars are octagonal.
 3. Hex vents replace the rounded side windows.
 4. The receiver's coax tube is now joined to its ramp.
@@ -81,11 +91,12 @@ Other checks, all done in MATLAB on the frame field:
 | `cad/generator/validate_pod4.m`, `voxel_apdl.m` | Build the Ansys MAPDL deck from the frame field: voxel mesh, loads, masses, modal analysis |
 | `cad/generator/fit_pod4.m` | Fit and prop clearance checks |
 | `cad/generator/pod_sw_stl.m` | Watertight, smoothed STL for SolidWorks and for printing (voxel-contact bridging plus Taubin smoothing) |
-| `cad/solidworks-macros/` | VBA macros: canopy, detailed component models, colours, assembly builder, prop mates, frame check |
+| `cad/solidworks-macros/` | VBA macros: canopy, detailed component models, colours, M2 canopy screws, assembly builder, prop mates, motion study and exploded view, video frames, frame check |
 | `cad/placements/place_pod4.csv` | Position and rotation of every part in the assembly (mm) |
 | `results/ansys/` | Rev 4 MAPDL deck (`pod4.inp`) and result files for all four revisions |
 | `results/make_plots.m` | Rebuilds the plots in `results/plots/` |
 | `docs/Quad_Components_BOM.pdf` | Parts list with prices and links (RaceDayQuads, 2026-12-16) |
+| `videos/` | MP4s and GIF previews, built by `results/make_videos.m` (SolidWorks) and `results/sim_videos.m` (Ansys) |
 | `images/` | SolidWorks renders |
 
 The native SolidWorks files (`Quad_Pod4.SLDASM` and its parts) are kept outside this repo.
