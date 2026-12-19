@@ -20,7 +20,7 @@ sw.CloseDoc m.GetTitle
 End Sub
 Sub main()
 On Error GoTo fail
-If Application.SldWorks.GetDocumentCount > 0 Then L "close every document first (it stalled when run with documents open)": Exit Sub
+If Application.SldWorks.GetDocumentCount > 0 Then L "close every document first (if it stops partway, restart SOLIDWORKS and run it again)": Exit Sub
 Paint "Frame_Pod4", 0.16, 0.16, 0.18, 0
 Paint "Canopy_Pod4", 0.1, 0.18, 0.28, 0.45
 Paint "components\Prop_Gemfan_51466_CW_orange", 1, 0.35, 0.02, 0

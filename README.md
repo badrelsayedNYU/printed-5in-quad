@@ -92,6 +92,7 @@ Other checks, all done in MATLAB on the frame field:
 | `cad/generator/fit_pod4.m` | Fit and prop clearance checks |
 | `cad/generator/pod_sw_stl.m` | Watertight, smoothed STL for SolidWorks and for printing (voxel-contact bridging plus Taubin smoothing) |
 | `cad/solidworks-macros/` | VBA macros: canopy, detailed component models, colours, M2 canopy screws, assembly builder, prop mates, motion study and exploded view, video frames, frame check |
+| `cad/scene/` | Navy-gray background and the white, dark green and canopy appearances used by `colors4.swb` |
 | `cad/placements/place_pod4.csv` | Position and rotation of every part in the assembly (mm) |
 | `results/ansys/` | Rev 4 MAPDL deck (`pod4.inp`) and result files for all four revisions |
 | `results/make_plots.m` | Rebuilds the plots in `results/plots/` |
@@ -137,7 +138,7 @@ Thrust-to-weight is about 9:1, if each motor gives about 1.4 kg. That figure is 
 
 1. Dissolve all the support and let the frame dry fully.
 2. Sand the visible faces with 220, then 400 grit.
-3. For gloss, either spray filler primer, gloss black and clear coat, or smooth the ABS with acetone vapour.
+3. For gloss, either spray filler primer, gloss white and clear coat, or smooth the ABS with acetone vapour.
 4. Acetone is flammable and softens ABS. Only do it with MakerSpace staff approval, in ventilation, with no heat source nearby, and try a scrap piece first. It rounds off the sharp facets and can shrink the insert holes, so paint keeps the faceted look better.
 5. Fit the heat-set inserts after finishing. Keep the canopy away from acetone.
 
