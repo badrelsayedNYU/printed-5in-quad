@@ -1,0 +1,30 @@
+' Part colours for rev 4: gloss black frame, smoked canopy, orange prop copies (the vendor props stay as they are).
+' Colours go on the faces: component and document level colours were accepted but not displayed in SW 2027.
+Sub L(s As String)
+Open "D:\SOILDWORKS HUB\Quadcopter\out\build.txt" For Append As #9: Print #9, Now & " finish: " & s: Close #9
+End Sub
+Sub Paint(fn As String, r As Double, g As Double, b As Double, t As Double)
+Dim m As Object, v As Variant, e As Long, w As Long, sw As Object
+Set sw = Application.SldWorks
+Set m = sw.OpenDoc6("D:\SOILDWORKS HUB\Quadcopter\parts\" & fn & ".SLDPRT", 1, 1, "", e, w)
+Dim a(8) As Double, bs As Variant, fs As Variant, i As Long, j As Long
+a(0) = r: a(1) = g: a(2) = b: a(3) = 0.5: a(4) = 0.9: a(5) = 1: a(6) = 0.95: a(7) = t: a(8) = 0
+v = a: bs = m.GetBodies2(0, False)
+For i = 0 To UBound(bs)
+  fs = bs(i).GetFaces
+  For j = 0 To UBound(fs): fs(j).MaterialPropertyValues = v: Next j
+Next i
+m.Save3 1, e, w
+L fn & " save err=" & e
+sw.CloseDoc m.GetTitle
+End Sub
+Sub main()
+On Error GoTo fail
+Paint "Frame_Pod4", 0.16, 0.16, 0.18, 0
+Paint "Canopy_Pod4", 0.1, 0.18, 0.28, 0.45
+Paint "components\Prop_Gemfan_51466_CW_orange", 1, 0.35, 0.02, 0
+Paint "components\Prop_Gemfan_51466_CCW_orange", 1, 0.35, 0.02, 0
+Exit Sub
+fail:
+L "ERROR " & Err.Number & " " & Err.Description
+End Sub

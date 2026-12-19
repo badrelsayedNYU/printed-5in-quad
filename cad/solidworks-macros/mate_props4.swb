@@ -1,0 +1,45 @@
+' Unfixes the 4 props and mates each to its motor: PropAxis coincident with MotorAxis, HubBase on BellTop (anti-aligned,
+' hub face down on the bell). Rotation about the shaft stays free, like a real prop. Logs the hub centre in world coords.
+Sub L(s As String)
+Open "D:\SOILDWORKS HUB\Quadcopter\out\build.txt" For Append As #9: Print #9, Now & " props: " & s: Close #9
+End Sub
+Sub main()
+On Error GoTo fail
+Dim sw As Object, a As Object, e As Long, w As Long, i As Integer, mt As Object, an As String, ok As Boolean
+Set sw = Application.SldWorks
+Set a = sw.OpenDoc6("D:\SOILDWORKS HUB\Quadcopter\Quad_Pod4.SLDASM", 2, 1, "", e, w)
+an = "Quad_Pod4"
+Dim pr As Variant: pr = Array("Prop_Gemfan_51466_CW_orange-1", "Prop_Gemfan_51466_CCW_orange-1", "Prop_Gemfan_51466_CW_orange-2", "Prop_Gemfan_51466_CCW_orange-2")
+Dim mo As Variant: mo = Array("Motor_XING2_2207_GrabCAD-1", "Motor_XING2_2207_GrabCAD-2", "Motor_XING2_2207_GrabCAD-3", "Motor_XING2_2207_GrabCAD-4")
+For i = 0 To 3
+  a.ClearSelection2 True
+  ok = a.Extension.SelectByID2(pr(i) & "@" & an, "COMPONENT", 0, 0, 0, False, 0, Nothing, 0)
+  a.UnfixComponent
+  a.ClearSelection2 True
+  ok = a.Extension.SelectByID2("PropAxis@" & pr(i) & "@" & an, "AXIS", 0, 0, 0, False, 1, Nothing, 0)
+  ok = ok And a.Extension.SelectByID2("MotorAxis@" & mo(i) & "@" & an, "AXIS", 0, 0, 0, True, 1, Nothing, 0)
+  Set mt = a.AddMate5(0, 0, False, 0, 0, 0, 1, 1, 0, 0, 0, False, False, 0, e)
+  L pr(i) & " axis sel=" & ok & " mate=" & (Not (mt Is Nothing)) & " err=" & e
+  a.ClearSelection2 True
+  ok = a.Extension.SelectByID2("HubBase@" & pr(i) & "@" & an, "PLANE", 0, 0, 0, False, 1, Nothing, 0)
+  ok = ok And a.Extension.SelectByID2("BellTop@" & mo(i) & "@" & an, "PLANE", 0, 0, 0, True, 1, Nothing, 0)
+  Set mt = a.AddMate5(0, 1, False, 0, 0, 0, 1, 1, 0, 0, 0, False, False, 0, e)
+  L pr(i) & " seat sel=" & ok & " mate=" & (Not (mt Is Nothing)) & " err=" & e
+  a.ClearSelection2 True
+Next i
+a.ForceRebuild3 False
+Dim c As Object, mu As Object, t As Object, pt As Object, v As Variant, hub(2) As Double
+Set mu = sw.GetMathUtility
+For i = 0 To 3
+  Set c = a.GetComponentByName(pr(i))
+  If InStr(pr(i), "CCW") > 0 Then hub(0) = -0.03304: hub(1) = -0.00353: hub(2) = -0.05095 Else hub(0) = 0: hub(1) = -0.00353: hub(2) = 0
+  Set pt = mu.CreatePoint(hub): Set pt = pt.MultiplyTransform(c.Transform2): v = pt.ArrayData
+  L pr(i) & " hub base at " & Format(v(0) * 1000, "0.0") & "," & Format(v(1) * 1000, "0.0") & "," & Format(v(2) * 1000, "0.0")
+Next i
+a.ShowNamedView2 "*Isometric", 7: a.ViewZoomtofit2
+a.Save3 1, e, w
+L "saved err=" & e
+Exit Sub
+fail:
+L "ERROR " & Err.Number & " " & Err.Description
+End Sub
