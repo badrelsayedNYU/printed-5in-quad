@@ -1,0 +1,75 @@
+' Smoked faceted canopy for the rev 4 stack bay. Part origin = bay centre (0, 0, zs = 56.4 in the frame), mm, Y up, +Z front.
+' Dome 45.6 x 43.2 with a skirt that drops into the roof opening, 1.5 wall, ridge y 24 (|x| < 4), shoulders under y 17.5
+' below the prop discs; flange y 14.5..16 on the recessed lip, 2 holes in front, 2 open slots behind (M2), cable notch.
+Dim m As Object
+Sub L(s As String)
+Open "D:\SOILDWORKS HUB\Quadcopter\out\build.txt" For Append As #9: Print #9, Now & " canopy: " & s: Close #9
+End Sub
+Sub Poly(pl As String, pts As Variant)
+Dim i As Integer, n As Integer, k As Integer
+m.ClearSelection2 True
+If Not m.Extension.SelectByID2(pl, "PLANE", 0, 0, 0, False, 0, Nothing, 0) Then L "no plane " & pl
+m.SketchManager.InsertSketch True
+AddLoop pts
+End Sub
+Sub AddLoop(pts As Variant)
+Dim i As Integer, n As Integer, k As Integer
+n = (UBound(pts) + 1) / 2
+m.SketchManager.AddToDB = True
+For i = 0 To n - 1
+  k = (i + 1) Mod n
+  m.SketchManager.CreateLine pts(2 * i) / 1000, pts(2 * i + 1) / 1000, 0, pts(2 * k) / 1000, pts(2 * k + 1) / 1000, 0
+Next i
+m.SketchManager.AddToDB = False
+End Sub
+Sub CutAll(nm As String)
+Dim f As Object
+Set f = m.FeatureManager.FeatureCut4(False, False, False, 1, 1, 0.1, 0.1, False, False, False, False, 0, 0, False, False, False, False, False, True, True, True, True, False, 0, 0, False, False)
+L nm & " " & (Not (f Is Nothing))
+If Not f Is Nothing Then f.Name = nm
+End Sub
+Sub main()
+Dim sw As Object, f As Object, e As Long, w As Long, b As Variant, v As Variant, mp As Variant, ok As Boolean, sx As Variant
+On Error GoTo fail
+Set sw = Application.SldWorks
+Set m = sw.NewDocument(sw.GetUserPreferenceStringValue(8), 0, 0, 0)
+If m Is Nothing Then Set m = sw.NewDocument("C:\ProgramData\SOLIDWORKS\SOLIDWORKS 2027\templates\Part.PRTDOT", 0, 0, 0)   ' default template was blank
+Poly "Front Plane", Array(-22.8, 13, 22.8, 13, 22.8, 16, 11, 17.5, 4, 24, -4, 24, -11, 17.5, -22.8, 16)
+Set f = m.FeatureManager.FeatureExtrusion3(True, False, False, 6, 0, 0.0432, 0, False, False, False, False, 0, 0, False, False, False, False, True, True, True, 0, 0, False)
+L "dome " & (Not (f Is Nothing)): f.Name = "Dome"
+Poly "Right Plane", Array(-6, 24, -21.6, 16, -24, 16, -24, 27, -6, 27)       ' sketch x = -Z
+CutAll "NoseFacet"
+Poly "Right Plane", Array(14, 24, 21.6, 16, 24, 16, 24, 27, 14, 27)
+CutAll "TailFacet"
+m.ClearSelection2 True
+Dim fc As Variant, nv As Variant, q As Variant
+For Each q In m.GetBodies2(0, False)(0).GetFaces     ' pick the underside by its normal: a coordinate pick left the shell closed
+  nv = q.Normal: If nv(1) < -0.99 Then Set f = q
+Next q
+ok = f.Select4(False, Nothing)
+m.InsertFeatureShell 0.0015, False
+L "shell face sel " & ok
+' flange ring on the lip: sketch y = -Z
+Poly "Top Plane", Array(-25, -27.6, 25, -27.6, 25, 26.9, 21.1, 26.9, 21.1, 24.6, 18.9, 24.6, 18.9, 26.9, -18.9, 26.9, -18.9, 24.6, -21.1, 24.6, -21.1, 26.9, -25, 26.9)
+AddLoop Array(-22, -20.8, 22, -20.8, 22, 20.8, -22, 20.8)
+m.SketchManager.AddToDB = True
+m.SketchManager.CreateCircleByRadius -0.02, -0.0253, 0, 0.0011
+m.SketchManager.CreateCircleByRadius 0.02, -0.0253, 0, 0.0011
+m.SketchManager.AddToDB = False
+Set f = m.FeatureManager.FeatureExtrusion3(True, False, False, 0, 0, 0.0015, 0, False, False, False, False, 0, 0, False, False, False, False, True, True, True, 3, 0.0145, False)
+L "flange " & (Not (f Is Nothing)): f.Name = "Flange"
+Poly "Top Plane", Array(3.5, 28, 10.5, 28, 10.5, 19, 3.5, 19)
+CutAll "CableNotch"
+' smoked finish: finish4.swb
+m.ForceRebuild3 False
+b = m.GetPartBox(True): mp = m.Extension.GetMassProperties2(1, e, False)
+L "bodies " & (UBound(m.GetBodies2(0, False)) + 1) & " box " & Format(b(0) * 1000, "0.0") & "," & Format(b(1) * 1000, "0.0") & "," & Format(b(2) * 1000, "0.0") & " .. " & Format(b(3) * 1000, "0.0") & "," & Format(b(4) * 1000, "0.0") & "," & Format(b(5) * 1000, "0.0") & " vol mm3 " & Format(mp(3) * 1000000000#, "0")
+m.ShowNamedView2 "*Isometric", 7: m.ViewZoomtofit2
+m.Extension.SaveAs3 "D:\SOILDWORKS HUB\Quadcopter\parts\Canopy_Pod4.SLDPRT", 0, 1, Nothing, Nothing, e, w
+m.SaveAs "D:\SOILDWORKS HUB\Quadcopter\out\canopy_iso.png"
+m.SaveAs "D:\SOILDWORKS HUB\Quadcopter\out\Canopy_Pod4.stl"
+L "saved err=" & e
+Exit Sub
+fail:
+L "ERROR " & Err.Number & " " & Err.Description
+End Sub

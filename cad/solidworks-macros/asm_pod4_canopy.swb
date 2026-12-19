@@ -1,0 +1,102 @@
+Dim swApp As Object
+Const PLACE As String = "D:\SOILDWORKS HUB\Quadcopter\out\place_pod4.csv"
+Const OUTP As String = "D:\SOILDWORKS HUB\Quadcopter\Quad_Pod4.SLDASM"
+Const LOGF As String = "D:\SOILDWORKS HUB\Quadcopter\out\build.txt"
+' Builds Quad_Pod from a placement list (part path, x, y, z mm, 9 rotation terms: rows = part X, Y, Z axes in
+' assembly coords). All parts go in with one AddComponents3 call (adding them one by one stalled SW 2027),
+' then every part except the frame is held by three plane mates to the assembly planes.
+Sub LogLine(ByVal s As String)
+Open LOGF For Append As #9: Print #9, Now & " " & s: Close #9
+End Sub
+Sub main()
+LogLine "pod asm start"
+On Error GoTo fail
+Set swApp = Application.SldWorks
+Dim a As Object, ln As String, p() As String, f As Integer, n As Integer, e As Long, w As Long, i As Integer, q As Integer
+Dim nm(20) As String, tr(20 * 16 - 1) As Double, pd As Object
+f = FreeFile: Open PLACE For Input As #f
+Do While Not EOF(f)
+  Line Input #f, ln
+  If Len(Trim(ln)) > 0 Then
+    p = Split(ln, ",")
+    nm(n) = p(0)
+    For q = 0 To 8: tr(16 * n + q) = CDbl(p(4 + q)): Next q
+    tr(16 * n + 9) = CDbl(p(1)) / 1000: tr(16 * n + 10) = CDbl(p(2)) / 1000: tr(16 * n + 11) = CDbl(p(3)) / 1000
+    tr(16 * n + 12) = 1
+    Set pd = swApp.OpenDoc6(p(0), 1, 1, "", e, w)
+    n = n + 1
+  End If
+Loop
+Close #f
+LogLine "pod asm: " & n & " parts opened"
+Set a = swApp.NewDocument(swApp.GetUserPreferenceStringValue(9), 0, 0, 0)
+If a Is Nothing Then Set a = swApp.NewDocument("C:\ProgramData\SOLIDWORKS\SOLIDWORKS 2027\templates\Assembly.ASMDOT", 0, 0, 0)   ' default template was blank
+a.Extension.SaveAs3 OUTP, 0, 1, Nothing, Nothing, e, w
+Dim pnames() As String, trs() As Double, cs() As String
+ReDim pnames(n - 1): ReDim trs(16 * n - 1): ReDim cs(n - 1)
+For i = 0 To n - 1
+  pnames(i) = nm(i): cs(i) = ""
+  For q = 0 To 15: trs(16 * i + q) = tr(16 * i + q): Next q
+Next i
+Dim vn As Variant, vt As Variant, vc As Variant, comps As Variant
+vn = pnames: vt = trs: vc = cs
+comps = a.AddComponents3(vn, vt, vc)
+If IsEmpty(comps) Then
+  LogLine "pod asm AddComponents3 returned nothing"
+  Exit Sub
+End If
+LogLine "pod asm: added " & (UBound(comps) + 1)
+Dim cc As Object, mu As Object
+Set mu = swApp.GetMathUtility
+For i = 0 To UBound(comps)
+  Set cc = comps(i)   ' typed: a Variant element is a ByRef type mismatch for MatePlanes
+  ' every part fixed at its exact placement: plane distance mates store |d| only and flipped parts to the wrong side
+  cc.Transform2 = mu.CreateTransform(Slice16(trs, i))
+  cc.Select4 False, Nothing, False
+  a.FixComponent
+Next i
+a.ClearSelection2 True
+a.ForceRebuild3 False
+a.ShowNamedView2 "*Isometric", 7: a.ViewZoomtofit2
+a.Save3 1, e, w
+LogLine OUTP & " components=" & n & " save err=" & e
+Exit Sub
+fail:
+Reset
+LogLine "pod asm ERROR " & Err.Number & " " & Err.Description
+End Sub
+Sub MatePlanes(a As Object, c As Object, ByVal pn As String)
+' the component plane whose normal maps onto the assembly plane's normal; coincident if on it, else distance
+Dim fc As Object, fa As Object, e As Long, d As Double, mt As Object, j As Integer, i As Integer, ci As Integer
+Dim nm As Variant: nm = Array("Right Plane", "Top Plane", "Front Plane")
+Dim tr As Variant: tr = c.Transform2.ArrayData
+Select Case pn
+  Case "Right Plane": j = 0
+  Case "Top Plane": j = 1
+  Case "Front Plane": j = 2
+End Select
+For i = 0 To 2
+  If Abs(tr(3 * i + j)) > 0.99 Then ci = i
+Next i
+d = tr(9 + j)
+Set fc = c.FeatureByName(nm(ci)): Set fa = a.FeatureByName(pn)
+If fc Is Nothing Then
+  LogLine "mate SKIPPED " & c.Name2 & " has no " & nm(ci)
+  Exit Sub
+End If
+a.ClearSelection2 True
+fc.Select2 False, 1: fa.Select2 True, 1
+If Abs(d) < 0.000001 Then
+  Set mt = a.AddMate5(0, 2, False, 0, 0, 0, 1, 1, 0, 0, 0, False, False, 0, e)
+Else
+  Set mt = a.AddMate5(5, 2, False, Abs(d), Abs(d), Abs(d), 1, 1, 0, 0, 0, False, False, 0, e)
+End If
+If mt Is Nothing Then LogLine "mate FAILED " & c.Name2 & " " & pn & " err=" & e
+a.ClearSelection2 True
+End Sub
+
+Function Slice16(arr() As Double, ByVal i As Integer) As Variant
+Dim t(15) As Double, q As Integer
+For q = 0 To 15: t(q) = arr(16 * i + q): Next q
+Slice16 = t
+End Function
