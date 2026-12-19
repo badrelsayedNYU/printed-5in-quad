@@ -32,7 +32,7 @@ For i = 0 To 239 Step 1
 Next i
 ok = s.SetTime(0)
 Lg "spin done"
-ok = mg.GetMotionStudy("Motion Study 1").Activate
+ok = a.ModelViewManager.ActivateModelTab
 Const NS As Integer = 18, HOLD As Integer = 45
 tot = 2 * 8 * NS + HOLD
 Home 0.95, -0.045, -0.02
