@@ -5,7 +5,7 @@ if nargin < 1, step = 2; end
 if nargin < 2, field = 'pod_field.mat'; end
 if nargin < 3, outname = 'Frame_Pod_SW.stl'; end
 if nargin < 4, nsmooth = 0; end
-dd = fileparts(mfilename('fullpath'));
+dd = fileparts(mfilename('fullpath')); if ~exist(fullfile(dd, '..', 'out'), 'dir'), mkdir(fullfile(dd, '..', 'out')); end   % cad/out, gitignored
 S = load(fullfile(dd, field));
 k = 1:step:size(S.f,1); j = 1:step:size(S.f,2); l = 1:step:size(S.f,3);
 xf = S.org(1) + (k-1)*S.g; yf = S.org(2) + (j-1)*S.g; zf = S.org(3) + (l-1)*S.g;
