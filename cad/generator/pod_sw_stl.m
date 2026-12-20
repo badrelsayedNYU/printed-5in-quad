@@ -40,6 +40,7 @@ fprintf('smoothing: %d passes, max vertex move %.2f mm\n', nsmooth, max(vecnorm(
 E = sort([F(:,[1 2]); F(:,[2 3]); F(:,[3 1])], 2);
 [~, ~, ie] = unique(E, 'rows'); open = nnz(accumarray(ie, 1) ~= 2);
 assert(open == 0, 'mesh not watertight: %d open edges', open);
+if sum(dot(V(F(:,1),:), cross(V(F(:,2),:), V(F(:,3),:), 2), 2)) < 0, F = F(:, [1 3 2]); end   % isosurface winds this field inward: flip so normals point out
 stlwrite(triangulation(F, V), fullfile(dd, '..', 'out', outname), 'binary');
 fprintf('%s: %d tris, 0 open edges\n', outname, size(F,1));
 end

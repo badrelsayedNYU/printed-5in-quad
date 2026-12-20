@@ -151,6 +151,7 @@ fv = reducepatch(fv, 0.3);
 V = fv.vertices; Fc = fv.faces;
 vol = abs(sum(dot(V(Fc(:,1),:), cross(V(Fc(:,2),:), V(Fc(:,3),:), 2), 2))/6);
 dd = fileparts(mfilename('fullpath'));
+if sum(dot(V(Fc(:,1),:), cross(V(Fc(:,2),:), V(Fc(:,3),:), 2), 2)) < 0, Fc = Fc(:, [1 3 2]); end   % isosurface winds this field inward: flip so normals point out
 stlwrite(triangulation(Fc, V), fullfile(dd, '..', 'out', 'Frame_Pod4.stl'), 'binary');
 M = struct('vol_mm3', vol, 'mass_ABS_g', vol*1.04e-3, 'ntri', size(Fc,1), 'bbox', [min(V); max(V)], ...
            'f', f, 'g', g, 'org', [xf(1) yf(1) zf(1)], 'sc', sc, 'zb', zb, 'zs', zs, 'bin', bin, 'sin', sin_, 'zc', zc, 'O', O, 'dA', dA, 'nA', nA, 'S0', S0, 'ylip', ylip);
