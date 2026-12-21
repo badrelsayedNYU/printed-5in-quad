@@ -78,6 +78,7 @@ def main(paths):
     for p in paths:
         if p.lower().endswith(".zip"):
             with zipfile.ZipFile(p) as z:
+                assert len(z.infolist()) == 1, f"{p}: rewriting would drop the other files in the zip"
                 (info,) = [i for i in z.infolist() if i.filename.lower().endswith(".stl")]
                 new = fix(z.read(info), f"{p}:{info.filename}")
             if new is not None:

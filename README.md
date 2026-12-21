@@ -96,7 +96,7 @@ Other checks, all done in MATLAB on the frame field:
 | Path | What it is |
 |---|---|
 | `print/Frame_Pod4_F370_stl.zip` | **Print file**: watertight, smoothed STL of the rev 4 frame |
-| `print/fix_stl_winding.py` | Checks that an STL faces outward (positive signed volume) and flips the triangle winding if it is inside out: `python print/fix_stl_winding.py` |
+| `print/fix_stl_winding.py` | Checks that an STL faces outward (positive signed volume) and flips the triangle winding if it is inside out. Run it on every STL you export before it goes to the printer: `python print/fix_stl_winding.py` |
 | `print/Canopy_Pod4.stl` | Canopy print file |
 | `cad/generator/pod_v4.m` | Rev 4 frame generator (smooth-union truss, outputs an STL and a field `.mat`). `pod_v3.m`, `pod_v2.m` and `pod_truss.m` are the earlier revisions |
 | `cad/generator/quad_pod.m` | 3D SIMP topology study that set the frame layout |
