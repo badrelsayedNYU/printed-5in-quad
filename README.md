@@ -114,6 +114,7 @@ From a fresh clone, in MATLAB R2026b (run each script from anywhere; paths are r
 | Path | What it is |
 |---|---|
 | `print/Frame_Pod4_F370_stl.zip` | **Print file**: watertight, smoothed STL of the rev 4 frame |
+| `print/fix_stl_winding.py` | Checks that an STL faces outward (positive signed volume) and flips the triangle winding if it is inside out. Run it on every STL you export before it goes to the printer: `python print/fix_stl_winding.py` |
 | `print/Canopy_Pod4.stl` | Canopy print file |
 | `cad/generator/pod_v4.m` | Rev 4 frame generator (smooth-union truss, outputs an STL and a field `.mat`). `pod_v3.m`, `pod_v2.m` and `pod_truss.m` are the earlier revisions |
 | `cad/generator/quad_pod.m` | 3D SIMP topology study that set the frame layout |
@@ -181,7 +182,7 @@ These are hand calculations, not flight tests.
 
 - **Material:** ABS-M30 in black or dark gray, with QSR soluble support. PC-ABS is tougher, if it's stocked.
 - **Layers and infill:** 0.254 mm layers, solid infill. The truss members are only 6 to 8 mm across.
-- **Orientation:** lay the frame flat, with the arm plane parallel to the tray. The part is about 187 × 187 × 85 mm, so it fits the tray.
+- **Orientation:** lay the frame flat, with the arm plane parallel to the tray. The part is 187 × 203 mm on the tray and 85 mm tall (the camera cage and chin bar stick out at the front), so it fits the F370's 355 × 254 mm tray.
 - **Support:** dissolve it fully, including inside the battery bay and the coax tube.
 - **After printing:** press in the four M3 heat-set inserts on the stack bosses and the four M2 inserts on the canopy lip with a soldering iron.
 - **Canopy:** print it separately on an FDM printer in clear PETG or polycarbonate, 1.5 mm walls, solid, and tint it for the smoked look.
