@@ -1,5 +1,5 @@
 % Fit and clearance checks of the rev 4 frame field. Canopy outline: see macros\canopy.swb.
-S = load('pod4_field.mat'); g = S.g; a = 79.55; zs = S.zs;
+d = fileparts(mfilename('fullpath')); S = load(fullfile(d, 'pod4_field.mat')); g = S.g; a = 79.55; zs = S.zs;
 xf = S.org(1)+(0:size(S.f,1)-1)*g; yf = S.org(2)+(0:size(S.f,2)-1)*g; zf = S.org(3)+(0:size(S.f,3)-1)*g;
 [X,Y,Z] = ndgrid(xf,yf,zf); s = S.f > 0.5;
 bx = @(lo,hi) X>lo(1)&X<hi(1)&Y>lo(2)&Y<hi(2)&Z>lo(3)&Z<hi(3); rep = @(n,m) fprintf('%-28s %5d\n', n, nnz(s&m));
@@ -12,8 +12,8 @@ rep('camera body', abs(X)<9.45&abs(Yr)<9.45&abs(Zr)<9.95); rep('camera lens', hy
 rep('120 deg view cone', atan2(hypot(X,Yr),Zr-16.6)<pi/3&Zr>16.6);
 O=S.O; py=S.nA(2)*(Y-O(2))+S.nA(3)*(Z-O(3)); pz=-(S.dA(2)*(Y-O(2))+S.dA(3)*(Z-O(3)));
 rep('RX board', abs(X-O(1))<5.55&py>-0.75&py<2.4&abs(pz)<6.55); rep('RX coax', hypot(X-O(1)+3.35,py-3.3)<0.6&pz<-3.6);
-% canopy solid (out\Canopy_Pod4.stl, exported shifted to positive space) against the frame, the parts and the prop discs
-T = stlread(fullfile('..','out','Canopy_Pod4.stl')); V = T.Points; V = V - min(V) + [-25 13 zs-26.9];
+% canopy solid (print/Canopy_Pod4.stl, exported shifted to positive space) against the frame, the parts and the prop discs
+T = stlread(fullfile(d, '..', '..', 'print', 'Canopy_Pod4.stl')); V = T.Points; V = V - min(V) + [-25 13 zs-26.9];
 P = []; for q = 1:size(T.ConnectivityList,1), A = V(T.ConnectivityList(q,:),:); [u,v] = meshgrid(0:0.02:1); k = u+v<=1; P = [P; A(1,:)+u(k).*(A(2,:)-A(1,:))+v(k).*(A(3,:)-A(1,:))]; end %#ok<AGROW>
 fr = interpn(xf,yf,zf,S.f,P(:,1),P(:,2),P(:,3),'linear',0);
 fprintf('canopy surface points inside the frame: %d of %d (seat contact excluded)\n', nnz(fr>0.6 & abs(P(:,2)-14.5)>0.3), size(P,1));
