@@ -103,7 +103,11 @@ Other checks, all done in MATLAB on the frame field:
 
 ## Rev 5 (proposed redesign)
 
-Rev 5 keeps the pod, both bays, the canopy, every component and the 225 mm motor pattern. It changes how the arms meet the motor pads and the pod. It has been through the same Ansys model and MATLAB fit checks as rev 4. Its print file, renders and plots are not in the repo yet, so `print/`, `images/` and `results/plots/` still show rev 4.
+Rev 5 keeps the pod, both bays, the canopy, every component and the 225 mm motor pattern. It changes how the arms meet the motor pads and the pod. It has been through the same Ansys model and MATLAB fit checks as rev 4. The rev 5 print candidate is `print/Frame_Pod5_F370_stl.zip` and the comparison figures are in `results/plots/rev5/`. `images/`, the videos and the SolidWorks assembly still show rev 4.
+
+![rev 4 and rev 5 compared](results/plots/rev5/rev4_vs_rev5_summary.png)
+
+![rev 4 and rev 5 renders](results/plots/rev5/rev4_vs_rev5_render_iso.png)
 
 ### What the rev 4 re-run showed
 
@@ -194,6 +198,8 @@ From a fresh clone, in MATLAB R2026b (run each script from anywhere; paths are r
 | Path | What it is |
 |---|---|
 | `print/Frame_Pod4_F370_stl.zip` | **Print file**: watertight, smoothed STL of the rev 4 frame |
+| `print/Frame_Pod5_F370_stl.zip` | Rev 5 print candidate (proposed, not printed) |
+| `results/plots/rev5/` | Rev 4 against rev 5: summary, stress maps and renders |
 | `print/fix_stl_winding.py` | Checks that an STL faces outward (positive signed volume) and flips the triangle winding if it is inside out. Run it on every STL you export before it goes to the printer: `python print/fix_stl_winding.py` |
 | `print/Canopy_Pod4.stl` | Canopy print file |
 | `cad/generator/pod_v4.m` | Rev 4 frame generator (smooth-union truss, outputs an STL and a field `.mat`). `pod_v3.m`, `pod_v2.m` and `pod_truss.m` are the earlier revisions |
