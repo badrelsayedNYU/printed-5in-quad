@@ -1,0 +1,14 @@
+section,part,pick,qty,unit_usd,link,notes
+Drone,Motors,iFlight Xing-E PRO 2207 1800KV,4,20.49,https://www.racedayquads.com/products/iflight-xing-e-pro-2207-1800kv-motor,"6S, 16x16 M3, 5 mm shaft"
+Drone,FC + ESC stack,iFlight Blitz ATF435 E55S 30x30 stack (55A 4-in-1),1,116.99,https://www.racedayquads.com/products/iflight-blitz-atf435-e55s-2-6s-30x30-stack-combo-atf435-fc-55a-8bit-4in1-esc,SpeedyBee F405 V4/V5 out of stock today; same 30.5 mm mount
+Drone,Props,Gemfan Hurricane MCK 51466-3 V2 (4-pack),2,4.99,https://www.racedayquads.com/products/gemfan-hurricane-mck-51466-3-v2-tri-blade-5-1-prop-4-pack-choose-color,"5.1 in tri-blade, 2 CW + 2 CCW per pack"
+Drone,Battery,"CNHL Black Series V2 6S 1100 mAh 130C, XT60",2,32.99,https://www.racedayquads.com/products/cnhl-black-series-22-2v-6s-1100mah-100c-lipo-battery-xt60,"75 x 35 x 39.5 mm, about 210 g"
+Drone,FPV camera,Foxeer Predator V5 Micro 1000TVL (analog),1,44.49,https://www.racedayquads.com/products/foxeer-predator-v5-micro-1000tvl-cmos-4-3-16-9-pal-ntsc-fpv-camera-1-7mm-full-case-black,19 mm micro; fits the front bay. Caddx Ratel 2 not sold alone today
+Drone,VTX,TBS Unify Pro V3 25-800 mW 5.8 GHz (analog),1,47.99,https://www.racedayquads.com/products/tbs-unify-pro-v3-25-800mw-5-8ghz-vtx-sma,SpeedyBee TX800 out of stock today
+Drone,Receiver,RadioMaster RP1 V2 ELRS 2.4 GHz,1,24.99,https://www.racedayquads.com/products/radiomaster-rp1-v2-2-4ghz-elrs-nano-receiver,needs an ELRS radio
+Drone,Battery strap,RDQ 220 mm Kevlar strap (3-pack),1,9.99,https://www.racedayquads.com/products/rdq-220mm-kevlar-battery-strap-w-woven-rubber-grip-metal-buckle-3pk,goes through the battery bay slots
+Drone,Hardware,M3 steel bolt kit (340 pcs),1,11.99,https://www.racedayquads.com/products/m3-bolt-kit-340pcs,M3x12 motor bolts; M3 stack screws into the heat-set inserts (length to suit the grommets)
+Drone,Frame,"One-piece ABS print, Stratasys F370 + QSR support (NYU MakerSpace)",1,50.00,https://makerspace.engineering.nyu.edu/,"estimate: about 9.7 in3 ABS (166 g) x $2.70 + $15 tray + support"
+Ground gear,Radio,RadioMaster Pocket (ELRS version),1,71.49,https://www.racedayquads.com/products/radiomaster-pocket-edgetx-rc-transmitter-choose-version,if you don't have an ELRS radio
+Ground gear,Charger,Hota T6 PD 15A 1-6S AC/DC,1,44.49,https://www.racedayquads.com/products/hota-t6-pd-15a-1-6s-ac-dc-smart-charger,charges 6S
+Ground gear,Goggles,"Analog box goggles, e.g. Eachine EV800D",1,100.00,https://www.amazon.com/s?k=eachine+ev800d,estimate; RDQ has no budget analog goggles

@@ -1,6 +1,6 @@
 % make_plots.m  Builds the result figures in results/plots from the Ansys runs and the frame field.
-% Run from the original working folders (fea/ and topo/ in the CAD workspace); paths below.
-fea = 'D:\SOILDWORKS HUB\Quadcopter\fea'; topo = 'D:\SOILDWORKS HUB\Quadcopter\topo';
+% Needs cad/generator/pod4_field.mat (from pod_v4.m) and cad/fea/pod4_seqv1-4.txt (from the MAPDL run); see README "Reproduce".
+repo = fullfile(fileparts(mfilename('fullpath')), '..'); fea = fullfile(repo, 'cad', 'fea'); topo = fullfile(repo, 'cad', 'generator');
 out = fullfile(fileparts(mfilename('fullpath')), 'plots'); if ~exist(out, 'dir'), mkdir(out); end
 s = settings; s.matlab.appearance.figure.GraphicsTheme.TemporaryValue = "light";
 

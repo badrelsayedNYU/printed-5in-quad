@@ -5,9 +5,9 @@
 % sim_videos(true) saves one still per case to out/ instead of the videos.
 function sim_videos(test)
 if nargin < 1, test = false; end
-q = fullfile(fileparts(mfilename('fullpath')), '..'); vd = fullfile(q, 'fea', 'vid');
+q = fullfile(fileparts(mfilename('fullpath')), '..', 'cad'); vd = fullfile(q, 'fea', 'vid');   % cad/fea, cad/generator, cad/out; repo videos/ is one level up
 s = settings; s.matlab.appearance.figure.GraphicsTheme.TemporaryValue = "light";
-T = load(fullfile(q, 'topo', 'pod4_field.mat'), 'f', 'g', 'org');
+T = load(fullfile(q, 'generator', 'pod4_field.mat'), 'f', 'g', 'org');
 ax = @(k) T.org(k) + (0:size(T.f,k)-1)*T.g;
 fv = reducepatch(isosurface(ax(1), ax(2), ax(3), permute(T.f, [2 1 3]), 0.5), 0.2); V = fv.vertices;
 M = load(fullfile(q, 'fea', 'pod4_mesh.mat'), 'X', 'Y', 'Z'); n = numel(M.X); h = 1.25;
@@ -43,7 +43,7 @@ h1 = annotation(f, 'textbox', [0.03 0.90 0.94 0.08], 'EdgeColor', 'none', 'FontS
 h2 = annotation(f, 'textbox', [0.03 0.845 0.94 0.06], 'EdgeColor', 'none', 'FontSize', 14, 'Color', [0.3 0.3 0.33]);
 sets = {'Sim_load_cases.mp4', 1:4, 150, 2; 'Sim_vibration_modes.mp4', 5:10, 60, 4};   % file, jobs, frames per cycle, cycles
 for a = 1:2
-  if ~test, w = VideoWriter(fullfile(q, 'videos', sets{a,1}), 'MPEG-4'); w.FrameRate = 60; w.Quality = 70; open(w); end
+  if ~test, w = VideoWriter(fullfile(q, '..', 'videos', sets{a,1}), 'MPEG-4'); w.FrameRate = 60; w.Quality = 70; open(w); end
   N = sets{a,3};
   for k = sets{a,2}
     j = J(k); h1.String = j.ttl; h2.String = j.sub; cb.Label.String = j.bar; clim(axs, [0 j.lim]);

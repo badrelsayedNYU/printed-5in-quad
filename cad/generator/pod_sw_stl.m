@@ -5,7 +5,7 @@ if nargin < 1, step = 2; end
 if nargin < 2, field = 'pod_field.mat'; end
 if nargin < 3, outname = 'Frame_Pod_SW.stl'; end
 if nargin < 4, nsmooth = 0; end
-dd = fileparts(mfilename('fullpath'));
+dd = fileparts(mfilename('fullpath')); if ~exist(fullfile(dd, '..', 'out'), 'dir'), mkdir(fullfile(dd, '..', 'out')); end   % cad/out, gitignored
 S = load(fullfile(dd, field));
 k = 1:step:size(S.f,1); j = 1:step:size(S.f,2); l = 1:step:size(S.f,3);
 xf = S.org(1) + (k-1)*S.g; yf = S.org(2) + (j-1)*S.g; zf = S.org(3) + (l-1)*S.g;
@@ -40,6 +40,7 @@ fprintf('smoothing: %d passes, max vertex move %.2f mm\n', nsmooth, max(vecnorm(
 E = sort([F(:,[1 2]); F(:,[2 3]); F(:,[3 1])], 2);
 [~, ~, ie] = unique(E, 'rows'); open = nnz(accumarray(ie, 1) ~= 2);
 assert(open == 0, 'mesh not watertight: %d open edges', open);
+if sum(dot(V(F(:,1),:), cross(V(F(:,2),:), V(F(:,3),:), 2), 2)) < 0, F = F(:, [1 3 2]); end   % isosurface winds this field inward: flip so normals point out
 stlwrite(triangulation(F, V), fullfile(dd, '..', 'out', outname), 'binary');
 fprintf('%s: %d tris, 0 open edges\n', outname, size(F,1));
 end
