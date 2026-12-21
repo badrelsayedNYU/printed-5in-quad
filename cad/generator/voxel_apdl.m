@@ -36,6 +36,8 @@ fprintf(f, 'E,%d\n', mn);
 for q = 1:size(extra,1)
     en = find(extra{q,1}(X, Y, Z)); fprintf(f, 'R,%d,%g\nREAL,%d\n', 2+q, extra{q,2}/numel(en), 2+q); fprintf(f, 'E,%d\n', en);
 end
+xo = isfield(mat, 'xout') && mat.xout;                         % extra output: build-direction (Y) stress per load case (<base>_sy.txt: LC, max S_Y, min S_Y, MPa) and mode shapes
+if xo, fprintf(f, 'FINISH\n/DELETE,%s_res,txt\n/DELETE,%s_reac,txt\n/DELETE,%s_sy,txt\n', base, base, base); end   % a re-run would otherwise append to the old result files
 fprintf(f, 'FINISH\n*CFOPEN,%s_res,txt\n*CFCLOS\n*CFOPEN,%s_reac,txt\n*CFCLOS\n', base, base);   % reac columns: LC, applied FX FY FZ, reaction FX FY FZ, sum|R| (N)
 for lc = 1:numel(F)
     Fl = F{lc}(X, Y, Z); k = find(any(Fl ~= 0, 2));
@@ -49,6 +51,7 @@ for lc = 1:numel(F)
     fprintf(f, '*GET,NMX,NODE,,NUM,MAX\n*DEL,SQ\n*DIM,SQ,ARRAY,NMX\n*VGET,SQ(1),NODE,1,S,EQV\n');
     fprintf(f, '*CFOPEN,%s_seqv%d,txt\n*VWRITE,SQ(1)\n(E12.5)\n*CFCLOS\n', base, lc);
     fprintf(f, 'LCN=%d\n*CFOPEN,%s_res,txt,,APPEND\n*VWRITE,LCN,UMX,SMX\n(F4.0,2E14.5)\n*CFCLOS\n', lc, base);
+    if xo, fprintf(f, 'NSORT,S,Y\n*GET,SYX,SORT,,MAX\n*GET,SYN,SORT,,MIN\nNUSORT\n*CFOPEN,%s_sy,txt,,APPEND\n*VWRITE,LCN,SYX,SYN\n(F4.0,2E14.5)\n*CFCLOS\n', base); end
     % reaction check: sum of support reactions vs the applied load. Clamped, the sum must equal -applied;
     % with inertia relief the inertia forces balance the load, so the sum must be ~0 and sum|R| shows any
     % self-balancing force the clamped patch carries.
@@ -61,7 +64,15 @@ end
 if isempty(extra), fprintf(f, '/SOLU\nANTYPE,MODAL\nFDELE,ALL,ALL\nMODOPT,LANB,6\nMXPAND,6\nSOLVE\nFINISH\n/POST1\n');
 else, fprintf(f, '/SOLU\nANTYPE,MODAL\nFDELE,ALL,ALL\nDDELE,ALL,ALL\nMODOPT,LANB,6,1\nMXPAND,6\nSOLVE\nFINISH\n/POST1\n'); end
 fprintf(f, '*DIM,FQ,ARRAY,6\n*DO,I,1,6\n*GET,FQ(I),MODE,I,FREQ\n*ENDDO\n');
-fprintf(f, '*CFOPEN,%s_res,txt,,APPEND\n*VWRITE,FQ(1)\n(''FREQ '',E14.5)\n*CFCLOS\nFINISH\n/EXIT,NOSAVE\n', base);
+fprintf(f, '*CFOPEN,%s_res,txt,,APPEND\n*VWRITE,FQ(1)\n(''FREQ '',E14.5)\n*CFCLOS\n', base);
+if xo                                                              % mode shapes 1-3 at every node: UX UY UZ
+    fprintf(f, '*GET,NMX,NODE,,NUM,MAX\n*DIM,MU,ARRAY,NMX,3\n');
+    for m = 1:3
+        fprintf(f, 'SET,1,%d\n*VGET,MU(1,1),NODE,1,U,X\n*VGET,MU(1,2),NODE,1,U,Y\n*VGET,MU(1,3),NODE,1,U,Z\n', m);
+        fprintf(f, '*CFOPEN,%s_mode%d,txt\n*VWRITE,MU(1,1),MU(1,2),MU(1,3)\n(3E13.5)\n*CFCLOS\n', base, m);
+    end
+end
+fprintf(f, 'FINISH\n/EXIT,NOSAVE\n');
 fclose(f);
 fprintf('%s: %d nodes, %d elements, %d fixed, %d mass nodes\n', fn, numel(X), size(E,1), numel(fx), numel(mn));
 save(fullfile(d, [base '_mesh.mat']), 'X', 'Y', 'Z', 'E');

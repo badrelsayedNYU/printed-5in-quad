@@ -1,0 +1,24 @@
+motor +1 +1                      0
+  prop gap 6.1 mm
+motor +1 -1                      0
+  prop gap 6.7 mm
+motor -1 +1                      0
+  prop gap 6.1 mm
+motor -1 -1                      0
+  prop gap 6.7 mm
+stack                            0
+stack way in from the top        0
+battery (square edges)           0
+battery slide-out                0
+VTX                              0
+canopy plate                     0
+camera body                      0
+camera lens                      0
+120 deg view cone                0
+RX board                         0
+RX coax                          0
+canopy surface points inside the frame: 0 of 636480 (seat contact excluded)
+canopy to prop disc: 4.7 mm
+canopy to VTX top (y 13): overlap points 0
+frame mass (generator STL, ABS 1.04 g/cc): 158.7 g
+print size (x, y up, z): 187.2 x 85.8 x 203.4 mm
