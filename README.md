@@ -81,6 +81,12 @@ Revs 2 to 4 use inertia relief: the frame is balanced by its own acceleration, t
 
 The canopy is not in this model, so it adds no strength here.
 
+**Support check (re-run 20 Dec 2026, MAPDL Student 2026 R1).** The deck holds the frame at the 440 stack-bolt nodes and uses inertia relief, so the supports should carry nothing. `pod4_reac.txt` sums the support reactions for each load case. The net reaction is below 1e-8 N in every case, so the applied load is fully balanced by inertia. The clamped patch does carry self-balancing forces, though (sum of |R| per node): 70 N in LC1, 17 N in LC2, 79 N in LC3 and 18 N in LC4. To see whether they matter, `results/ansys/make_321_deck.py` swaps the clamp for a minimal 3-2-1 support on three floor nodes. Peak von Mises moves by at most 1.3% (LC3: 15.25 → 15.19 MPa; LC1: 12.46 → 12.46 MPa), and the free-free modes are unchanged, so the table above stands. Max deflection is measured relative to the support, so it differs between the two (LC3: 0.52 → 0.56 mm).
+
+The peak stresses are nodal-averaged maxima on a 1.25 mm stair-step voxel mesh, so they depend on the mesh. LC3 sits only 1.5% above the FoS 2.0 target, and the FoS uses the in-plane strength; ABS-M30 is weaker in the build direction.
+
+LC1's 25 N per motor is about 1.8 times the 1.4 kgf (13.7 N) thrust estimate in the performance table.
+
 ![stress maps](results/plots/stress_maps_rev4.png)
 ![revision comparison](results/plots/revision_comparison.png)
 ![safety factor](results/plots/fos_rev4.png)
@@ -90,6 +96,18 @@ Other checks, all done in MATLAB on the frame field:
 - **Prop clearance:** at least 5.5 mm between the frame and every prop disc, and 4.7 mm between the canopy and the discs.
 - **Interference:** nothing in the frame touches the stack, battery, VTX, tilted camera (including its 120° view cone), RX board, coax, SMA jack or antenna. The canopy touches the frame only on its seat.
 - **Battery removal:** the battery slides out the back with nothing in the way.
+
+## Reproduce
+
+From a fresh clone, in MATLAB R2026b (run each script from anywhere; paths are relative to the script):
+
+1. `cad/generator/pod_v4.m` writes the frame field `cad/generator/pod4_field.mat` and `cad/out/Frame_Pod4.stl`.
+2. `pod_sw_stl(1, 'pod4_field.mat', 'Frame_Pod4_SW.stl', 6)` writes the smoothed, watertight print STL to `cad/out/` (the file in `print/Frame_Pod4_F370_stl.zip`: 647,088 triangles, 159,499 mm³). `python print/fix_stl_winding.py` checks any STL faces outward.
+3. `cad/generator/validate_pod4.m` writes the MAPDL deck `cad/fea/pod4.inp` (the same deck as `results/ansys/pod4.inp`).
+4. In `cad/fea`, run `ansys261 -b -i pod4.inp -o pod4.out -j pod4`. It writes `pod4_res.txt` (max deflection and peak von Mises per load case, then the modes), `pod4_reac.txt` (applied load and support reactions, N) and `pod4_seqv1-4.txt` (nodal von Mises). About 15 minutes on 4 cores.
+5. `results/make_plots.m` rebuilds `results/plots/` from `cad/fea` and the field. `cad/generator/fit_pod4.m` prints the fit and clearance checks.
+
+`cad/fea/`, `cad/out/` and the `.mat` files are generated and are not tracked. `results/sim_videos.m` also needs a re-solve that writes the node displacements to `cad/fea/vid/`; that deck is not in this repo yet.
 
 ## Repository layout
 
@@ -102,12 +120,12 @@ Other checks, all done in MATLAB on the frame field:
 | `cad/generator/validate_pod4.m`, `voxel_apdl.m` | Build the Ansys MAPDL deck from the frame field: voxel mesh, loads, masses, modal analysis |
 | `cad/generator/fit_pod4.m` | Fit and prop clearance checks |
 | `cad/generator/pod_sw_stl.m` | Watertight, smoothed STL for SolidWorks and for printing (voxel-contact bridging plus Taubin smoothing) |
-| `cad/solidworks-macros/` | VBA macros: canopy, detailed component models, colours, M2 canopy screws, assembly builder, prop mates, motion study and exploded view, video frames, frame check |
+| `cad/solidworks-macros/` | VBA macros: canopy, detailed component models, colours, M2 canopy screws, assembly builder (`asm_pod4_canopy.swb` for rev 4, `asm_pod3.swb` for rev 3), prop mates, motion study and exploded view, video frames, frame check. They use absolute `D:\` paths from the original CAD workspace; edit the constants at the top of each macro before running |
 | `cad/scene/` | Navy-gray background and the dark gray, yellow, black and canopy appearances used by `colors4.swb` |
 | `cad/placements/place_pod4.csv` | Position and rotation of every part in the assembly (mm) |
-| `results/ansys/` | Rev 4 MAPDL deck (`pod4.inp`) and result files for all four revisions |
+| `results/ansys/` | Rev 4 MAPDL deck (`pod4.inp`), result files for all four revisions, the rev 4 reaction check (`pod4_reac.txt`) and the 3-2-1 support comparison (`make_321_deck.py`, `pod4_321_*.txt`) |
 | `results/make_plots.m` | Rebuilds the plots in `results/plots/` |
-| `docs/Quad_Components_BOM.pdf` | Parts list with prices and links (RaceDayQuads, 2026-12-16) |
+| `docs/Quad_Components_BOM.pdf` | Parts list with prices and links (RaceDayQuads, 2026-12-16), built from `docs/bom.csv` by `docs/make_bom.py` |
 | `videos/` | MP4s and GIF previews, built by `results/make_videos.m` (SolidWorks) and `results/sim_videos.m` (Ansys) |
 | `images/` | SolidWorks renders |
 
@@ -126,9 +144,9 @@ Prices are from RaceDayQuads on 2026-12-16. Links and notes are in [docs/Quad_Co
 | FPV camera | Foxeer Predator V5 Micro (analog) | 1 | $44.49 |
 | VTX | TBS Unify Pro V3 5.8 GHz | 1 | $47.99 |
 | Receiver | RadioMaster RP1 V2 ELRS 2.4 GHz | 1 | $24.99 |
-| Strap, M3 bolts and nuts | RDQ strap 3-pack, M3 kit, nylocks | | $22.08 |
+| Strap and M3 bolts | RDQ strap 3-pack, M3 kit | | $21.98 |
 | Frame print | ABS on the Stratasys F370 (estimate) | 1 | $50.00 |
-| **Drone total** | | | **about $465** |
+| **Drone total** | | | **about $464** |
 | Radio, charger, goggles | RadioMaster Pocket, Hota T6, analog goggles (estimate) | | $215.98 |
 | **With ground gear** | | | **about $680** |
 

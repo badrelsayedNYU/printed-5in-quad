@@ -36,7 +36,7 @@ fprintf(f, 'E,%d\n', mn);
 for q = 1:size(extra,1)
     en = find(extra{q,1}(X, Y, Z)); fprintf(f, 'R,%d,%g\nREAL,%d\n', 2+q, extra{q,2}/numel(en), 2+q); fprintf(f, 'E,%d\n', en);
 end
-fprintf(f, 'FINISH\n*CFOPEN,%s_res,txt\n*CFCLOS\n', base);
+fprintf(f, 'FINISH\n*CFOPEN,%s_res,txt\n*CFCLOS\n*CFOPEN,%s_reac,txt\n*CFCLOS\n', base, base);   % reac columns: LC, applied FX FY FZ, reaction FX FY FZ, sum|R| (N)
 for lc = 1:numel(F)
     Fl = F{lc}(X, Y, Z); k = find(any(Fl ~= 0, 2));
     fprintf(f, '/SOLU\nANTYPE,STATIC\nFDELE,ALL,ALL\n');
@@ -48,7 +48,15 @@ for lc = 1:numel(F)
     fprintf(f, 'SOLVE\nFINISH\n/POST1\nSET,LAST\nNSORT,U,SUM\n*GET,UMX,SORT,,MAX\nNSORT,S,EQV\n*GET,SMX,SORT,,MAX\nNUSORT\n');
     fprintf(f, '*GET,NMX,NODE,,NUM,MAX\n*DEL,SQ\n*DIM,SQ,ARRAY,NMX\n*VGET,SQ(1),NODE,1,S,EQV\n');
     fprintf(f, '*CFOPEN,%s_seqv%d,txt\n*VWRITE,SQ(1)\n(E12.5)\n*CFCLOS\n', base, lc);
-    fprintf(f, 'LCN=%d\n*CFOPEN,%s_res,txt,,APPEND\n*VWRITE,LCN,UMX,SMX\n(F4.0,2E14.5)\n*CFCLOS\nFINISH\n', lc, base);
+    fprintf(f, 'LCN=%d\n*CFOPEN,%s_res,txt,,APPEND\n*VWRITE,LCN,UMX,SMX\n(F4.0,2E14.5)\n*CFCLOS\n', lc, base);
+    % reaction check: sum of support reactions vs the applied load. Clamped, the sum must equal -applied;
+    % with inertia relief the inertia forces balance the load, so the sum must be ~0 and sum|R| shows any
+    % self-balancing force the clamped patch carries.
+    fprintf(f, 'FAX=%.6g\nFAY=%.6g\nFAZ=%.6g\n', sum(Fl, 1));
+    fprintf(f, ['NSEL,S,D,UX\n*GET,NRF,NODE,,COUNT\nRFX=0\nRFY=0\nRFZ=0\nRAB=0\nND=0\n*DO,I,1,NRF\nND=NDNEXT(ND)\n' ...
+                '*GET,T1,NODE,ND,RF,FX\n*GET,T2,NODE,ND,RF,FY\n*GET,T3,NODE,ND,RF,FZ\n' ...
+                'RFX=RFX+T1\nRFY=RFY+T2\nRFZ=RFZ+T3\nRAB=RAB+SQRT(T1*T1+T2*T2+T3*T3)\n*ENDDO\nALLSEL\n']);
+    fprintf(f, '*CFOPEN,%s_reac,txt,,APPEND\n*VWRITE,LCN,FAX,FAY,FAZ,RFX,RFY,RFZ,RAB\n(F4.0,7E14.5)\n*CFCLOS\nFINISH\n', base);
 end
 if isempty(extra), fprintf(f, '/SOLU\nANTYPE,MODAL\nFDELE,ALL,ALL\nMODOPT,LANB,6\nMXPAND,6\nSOLVE\nFINISH\n/POST1\n');
 else, fprintf(f, '/SOLU\nANTYPE,MODAL\nFDELE,ALL,ALL\nDDELE,ALL,ALL\nMODOPT,LANB,6,1\nMXPAND,6\nSOLVE\nFINISH\n/POST1\n'); end

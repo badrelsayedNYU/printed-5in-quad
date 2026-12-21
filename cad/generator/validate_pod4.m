@@ -1,6 +1,6 @@
-% MAPDL voxel model of the rev-4 enclosed pod frame (pod_v4.m) from the same field that made Frame_Pod2.stl.
-% ABS, 1.2 mm bricks (keeps it under the 128k-node student limit). Arm plane y = 0, node layer on the pad top y = 2.5.
-d = fileparts(mfilename('fullpath')); vd = fullfile(d, '..', 'fea');
+% MAPDL voxel model of the rev-4 enclosed pod frame from the field pod_v4.m writes (pod4_field.mat), the same field as the rev 4 print STL.
+% ABS, 1.25 mm bricks (keeps it under the 128k-node student limit). Arm plane y = 0, node layer on the pad top y = 2.5.
+d = fileparts(mfilename('fullpath')); vd = fullfile(d, '..', 'fea'); if ~exist(vd, 'dir'), mkdir(vd); end   % cad/fea, gitignored: run MAPDL here
 P = load(fullfile(d, 'pod4_field.mat')); g = P.g; [n1, n2, n3] = size(P.f);
 xv = P.org(1) + (0:n1-1)*g; yv = P.org(2) + (0:n2-1)*g; zv = P.org(3) + (0:n3-1)*g;
 h = 1.25; xc = -96.1+h/2:h:96.1; yc = -29.3:h:60; zc = -96.1+h/2:h:112;
