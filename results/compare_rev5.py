@@ -124,7 +124,7 @@ def figures(a, b, bases, out):
     fl = [0, 1, 7]
     for d, c, o in ((a, c4, -w / 2), (b, c5, w / 2)):
         h = p.bar(np.arange(3) + o, d["fos"][fl], w, color=c); p.bar_label(h, fmt="%.1f", padding=1, fontsize=7)
-    p.axhline(2, color=hs.GREY, lw=0.8, ls="--"); p.text(0.5, 2.15, "FoS 2", color=hs.GREY, ha="center", fontsize=7)
+    p.axhline(2, color=hs.GREY, lw=0.8, ls="--"); p.text(1.02, 2, "FoS 2", color=hs.GREY, ha="left", va="center", fontsize=7, transform=p.get_yaxis_transform())
     p.set_xticks(np.arange(3), ["Thrust\n4 x 30 N", "Yaw\n4.5 N m", "Battery\n25 g"], fontsize=7)
     p.set_yscale("log"); p.set_ylim(1, 100); p.set_yticks([1, 2, 5, 10, 20, 50, 100], ["1", "2", "5", "10", "20", "50", "100"]); p.minorticks_off()
     p.set_ylabel("Safety factor on yield (log scale)"); p.grid(axis="x", visible=False)
