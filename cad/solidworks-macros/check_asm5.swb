@@ -1,0 +1,34 @@
+' Quad_Pod5 checks: mass and CG as modelled, then interference among every part except the frame. The interference manager
+' crashes on the mesh-derived frame, so the frame is suppressed here (never saved) and checked in MATLAB (fit_pod5.m).
+Sub L(s As String)
+Open "D:\SOILDWORKS HUB\Quadcopter\out\build.txt" For Append As #9: Print #9, Now & " chk5: " & s: Close #9
+End Sub
+Sub main()
+On Error GoTo fail
+Dim sw As Object, a As Object, e As Long, w As Long, mp As Object, c As Variant, q As Variant, im As Object, r As Variant, k As Integer, x As Variant
+Set sw = Application.SldWorks
+Set a = sw.OpenDoc6("D:\SOILDWORKS HUB\Quadcopter\Quad_Pod5.SLDASM", 2, 1, "", e, w)
+Set mp = a.Extension.CreateMassProperty: c = mp.CenterOfMass
+L "assembly g " & Format(mp.Mass * 1000, "0.00") & " CG mm " & Format(c(0) * 1000, "0.00") & " " & Format(c(1) * 1000, "0.00") & " " & Format(c(2) * 1000, "0.00")
+For Each q In a.GetComponents(True)
+  Set mp = q.GetModelDoc2.Extension.CreateMassProperty
+  L q.Name2 & " g " & Format(mp.Mass * 1000, "0.00") & " cm3 " & Format(mp.Volume * 1000000#, "0.000")
+Next
+a.GetComponentByName("Frame_Pod5-1").Select4 False, Nothing, False
+L "frame suppressed " & a.EditSuppress2
+Set im = a.InterferenceDetectionManager
+im.TreatCoincidenceAsInterference = False: im.IncludeMultibodyPartInterferences = False
+r = im.GetInterferences
+If IsEmpty(r) Then
+  L "interferences 0"
+Else
+  For k = 0 To UBound(r)
+    x = r(k).Components: L "INTERFERENCE " & x(0).Name2 & " / " & x(1).Name2 & " mm3 " & Format(r(k).Volume * 1000000000#, "0.00")
+  Next k
+End If
+im.Done
+L "done"
+Exit Sub
+fail:
+L "ERROR " & Err.Number & " " & Err.Description
+End Sub

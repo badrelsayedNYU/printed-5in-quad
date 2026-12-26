@@ -7,26 +7,28 @@ A 3D topology optimization study in MATLAB showed where the frame needs material
 In simulation, the frame passes all four load cases with a safety factor of at least 2.0.
 A proposed rev 5 reworks the arm ends: it is 4% lighter and takes 2.6 times the crash load before first yield. It is validated in Ansys but is not the print file yet; see [Rev 5](#rev-5-proposed-redesign).
 
-![Rev 4 assembly](images/Quad_Pod4_Isometric.png)
+![Rev 5 assembly (proposed, in progress)](images/Quad_Pod5_Isometric.png)
 
 | Side | Top | Rear |
 |---|---|---|
-| ![side](images/Quad_Pod4_Right.png) | ![top](images/Quad_Pod4_Top.png) | ![rear](images/Quad_Pod4_Rear.png) |
+| ![side](images/Quad_Pod5_Right.png) | ![top](images/Quad_Pod5_Top.png) | ![rear](images/Quad_Pod5_Rear.png) |
+
+These pictures show the proposed rev 5 assembly. The rev 4 pictures are kept as `images/Quad_Pod4_*.png`.
 
 ## Videos
 
 | SolidWorks: props spinning | SolidWorks: take apart |
 |---|---|
-| [![props](videos/props_spinning.gif)](videos/Quad_Pod4_props_spinning.mp4) | [![take apart](videos/take_apart.gif)](videos/Quad_Pod4_take_apart.mp4) |
+| [![props](videos/props_spinning_rev5.gif)](videos/Quad_Pod5_props_spinning.mp4) | [![take apart](videos/take_apart_rev5.gif)](videos/Quad_Pod5_take_apart.mp4) |
 | **Ansys: load cases** | **Ansys: vibration modes** |
 | [![loads](videos/load_cases.gif)](videos/Sim_load_cases.mp4) | [![modes](videos/vibration_modes.gif)](videos/Sim_vibration_modes.mp4) |
 
-Click one for the MP4. The simulation MP4s are 60 fps and the SolidWorks ones are 30 fps. Props are slowed to about 108 rpm. Simulation movement is exaggerated: each load case shows its real size and scale, and mode shapes have no real size.
+Click one for the MP4. The simulation MP4s are 60 fps and the SolidWorks ones are 30 fps. Props are slowed to about 108 rpm. Simulation movement is exaggerated: each load case shows its real size and scale, and mode shapes have no real size. The SolidWorks videos show rev 5 and the Ansys videos show rev 4. The rev 4 SolidWorks videos are kept as `videos/Quad_Pod4_*.mp4`.
 
 ## Status
 
 - **Current design:** rev 4, with frame mass 166 g ABS plus a 6 g clear canopy. Motors sit on a 159.1 mm square, which is a 225 mm diagonal.
-- **Proposed:** rev 5, 158.7 g. Same pod, parts and mounting pattern, with reworked arm ends. The pictures, videos and print file on this page are still rev 4.
+- **Proposed:** rev 5, 158.7 g. Same pod, parts and mounting pattern, with reworked arm ends. The pictures and SolidWorks videos on this page show rev 5. The print file and the Ansys videos are still rev 4.
 - **Not built or flown yet.** Motor thrust comes from published bench tables, not from a test of this build.
 - **Material:** PC-ABS would add margin, but it isn't confirmed to be stocked at the MakerSpace yet.
 
@@ -103,7 +105,7 @@ Other checks, all done in MATLAB on the frame field:
 
 ## Rev 5 (proposed redesign)
 
-Rev 5 keeps the pod, both bays, the canopy, every component and the 225 mm motor pattern. It changes how the arms meet the motor pads and the pod. It has been through the same Ansys model and MATLAB fit checks as rev 4. The rev 5 print candidate is `print/Frame_Pod5_F370_stl.zip` and the comparison figures are in `results/plots/rev5/`. `images/`, the videos and the SolidWorks assembly still show rev 4.
+Rev 5 keeps the pod, both bays, the canopy, every component and the 225 mm motor pattern. It changes how the arms meet the motor pads and the pod. It has been through the same Ansys model and MATLAB fit checks as rev 4. The rev 5 print candidate is `print/Frame_Pod5_F370_stl.zip` and the comparison figures are in `results/plots/rev5/`. The SolidWorks assembly, the pictures in `images/` and the SolidWorks videos now show rev 5 (in progress). The Ansys videos still show rev 4.
 
 ![rev 4 and rev 5 compared](results/plots/rev5/rev4_vs_rev5_summary.png)
 
@@ -168,6 +170,8 @@ The weakest crash case goes from 87 N to 228 N, 2.6 times the load. The reaction
 
 The fit checks (`pod5_fit.txt`) find no frame voxels inside the motors, stack, battery, VTX, camera, view cone, RX board or coax. The battery still slides out and the canopy still clears the prop discs by 4.7 mm.
 
+**Assembly (in progress).** `asm_pod5.swb` builds the SolidWorks assembly `Quad_Pod5` from `place_pod5.csv`: the same 21 parts as rev 4 with only the frame swapped. The imported frame is one solid of 152,560 mm³, which is 158.7 g at 1.04 g/cm³ and matches the print candidate. The props mate at the same motor positions as rev 4. `check_asm5.swb` finds three overlaps among the other parts, each under 0.5 mm³ and each the same in rev 4: two canopy screws against the canopy (0.44 mm³ each) and the antenna against its SMA jack (0.02 mm³). The frame is checked by `fit_pod5.m` instead, because the SolidWorks interference check fails on the mesh-based frame.
+
 **Printing.** Rev 5 prints the same way as rev 4: one piece, flat on the tray, with soluble support. The gussets and ties are open, external features, so they trap no support. The smallest member is the 4.8 mm web. The stack and canopy insert bosses are unchanged.
 
 ### First mode and motor speed
@@ -190,6 +194,7 @@ From a fresh clone, in MATLAB R2026b (run each script from anywhere; paths are r
 4. In `cad/fea`, run `ansys261 -b -i pod4.inp -o pod4.out -j pod4`. It writes `pod4_res.txt` (max deflection and peak von Mises per load case, then the modes), `pod4_reac.txt` (applied load and support reactions, N) and `pod4_seqv1-4.txt` (nodal von Mises). About 15 minutes on 4 cores.
 5. `results/make_plots.m` rebuilds `results/plots/` from `cad/fea` and the field. `cad/generator/fit_pod4.m` prints the fit and clearance checks.
 6. Rev 5: `pod_v5.m` writes `pod5_field.mat`. `validate_pod5('5')` and `validate_pod5('4')` write `cad/fea/pod5.inp` and `pod4n.inp` (rev 4 under the rev 5 load cases). Run both in MAPDL as in step 4 (about 2 minutes each on 4 cores) and copy the `_res`, `_sy` and `_reac` text files to `results/ansys/`. `fit_pod5('5')` and `fit_pod5('4')` print the fit checks, mass and print size (saved as `pod5_fit.txt` and `pod4n_fit.txt`). `python results/compare_rev5.py` (needs numpy and matplotlib) then writes the comparison table `results/ansys/rev4_vs_rev5.md`. `--figs <folder>` adds the comparison figures, and `results/render_rev5.m` draws the shaded before and after views.
+7. Rev 5 assembly (SolidWorks 2027): import the STL in `print/Frame_Pod5_F370_stl.zip` as a solid body (units mm), set its density to 1040 kg/m³ and save it as `Frame_Pod5.SLDPRT`. Then run `asm_pod5`, `mate_props5`, `colors5`, `motion5` and `motion_frames5` in that order. `check_pod5` and `check_asm5` print the checks, and `make_videos(frames, out, 'Quad_Pod5')` builds the MP4s.
 
 `cad/fea/`, `cad/out/` and the `.mat` files are generated and are not tracked. `results/sim_videos.m` also needs a re-solve that writes the node displacements to `cad/fea/vid/`; that deck is not in this repo yet.
 
@@ -208,9 +213,9 @@ From a fresh clone, in MATLAB R2026b (run each script from anywhere; paths are r
 | `cad/generator/fit_pod4.m` | Fit and prop clearance checks |
 | `cad/generator/pod_v5.m`, `validate_pod5.m`, `fit_pod5.m` | Rev 5 generator, the rev 5 load-case deck (for either revision) and the fit checks with mass and print size |
 | `cad/generator/pod_sw_stl.m` | Watertight, smoothed STL for SolidWorks and for printing (voxel-contact bridging plus Taubin smoothing) |
-| `cad/solidworks-macros/` | VBA macros: canopy, detailed component models, colours, M2 canopy screws, assembly builder (`asm_pod4_canopy.swb` for rev 4, `asm_pod3.swb` for rev 3), prop mates, motion study and exploded view, video frames, frame check. They use absolute `D:\` paths from the original CAD workspace; edit the constants at the top of each macro before running |
+| `cad/solidworks-macros/` | VBA macros: canopy, detailed component models, colours, M2 canopy screws, assembly builder (`asm_pod5.swb` for rev 5, `asm_pod4_canopy.swb` for rev 4, `asm_pod3.swb` for rev 3), prop mates, motion study and exploded view, video frames, frame check, assembly check (`check_asm5.swb`). The rev 5 set is `asm_pod5`, `mate_props5`, `colors5`, `motion5`, `motion_frames5`, `check_pod5` and `check_asm5`. They use absolute `D:\` paths from the original CAD workspace; edit the constants at the top of each macro before running |
 | `cad/scene/` | Navy-gray background and the dark gray, yellow, black and canopy appearances used by `colors4.swb` |
-| `cad/placements/place_pod4.csv` | Position and rotation of every part in the assembly (mm) |
+| `cad/placements/place_pod4.csv`, `place_pod5.csv` | Position and rotation of every part in the rev 4 and rev 5 assemblies (mm). Only the frame differs |
 | `results/ansys/` | Rev 4 MAPDL deck (`pod4.inp`), result files for all four revisions, the rev 4 reaction check (`pod4_reac.txt`) and the 3-2-1 support comparison (`make_321_deck.py`, `pod4_321_*.txt`) |
 | `results/ansys/pod5*`, `pod4n*`, `rev4_vs_rev5.md` | Rev 5 load cases: decks, results, build-direction stresses (`_sy`), reaction checks and fit logs for rev 5 and for rev 4 (`pod4n`), and the comparison table |
 | `results/compare_rev5.py`, `render_rev5.m`, `style/` | Rev 4 against rev 5: table, figures in the house plot style, shaded views |
@@ -219,7 +224,7 @@ From a fresh clone, in MATLAB R2026b (run each script from anywhere; paths are r
 | `videos/` | MP4s and GIF previews, built by `results/make_videos.m` (SolidWorks) and `results/sim_videos.m` (Ansys) |
 | `images/` | SolidWorks renders |
 
-The native SolidWorks files (`Quad_Pod4.SLDASM` and its parts) are kept outside this repo.
+The native SolidWorks files (`Quad_Pod4.SLDASM`, `Quad_Pod5.SLDASM` and their parts) are kept outside this repo.
 
 ## Parts
 

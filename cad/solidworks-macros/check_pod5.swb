@@ -1,0 +1,25 @@
+Sub main()
+    Dim sw As Object, m As Object, e As Long, w As Long, f As Integer, bs As Variant, gs As Variant, mp As Variant, b As Variant
+    Set sw = Application.SldWorks
+    f = FreeFile: Open "D:\SOILDWORKS HUB\Quadcopter\out\build.txt" For Append As #f
+    On Error GoTo fail
+    Set m = sw.OpenDoc6("D:\SOILDWORKS HUB\Quadcopter\parts\Frame_Pod5.SLDPRT", 1, 1, "", e, w)
+    bs = m.GetBodies2(0, False): gs = m.GetBodies2(5, False)
+    Print #f, "pod solids=" & Cnt(bs) & " graphics/mesh=" & Cnt(gs);
+    b = m.GetPartBox(True)
+    Print #f, " box " & Format(b(0)*1000,"0.0") & "," & Format(b(1)*1000,"0.0") & "," & Format(b(2)*1000,"0.0") & " .. " & Format(b(3)*1000,"0.0") & "," & Format(b(4)*1000,"0.0") & "," & Format(b(5)*1000,"0.0");
+    mp = m.Extension.GetMassProperties2(1, e, False)
+    If Not IsEmpty(mp) Then Print #f, " vol_mm3=" & Format(mp(3) * 1E9, "0") Else Print #f, " no massprops"
+    Close #f
+    Exit Sub
+fail:
+    Print #f, " ERROR " & Err.Number & " " & Err.Description
+    Close #f
+End Sub
+Function Cnt(v As Variant) As Long
+    If IsEmpty(v) Then
+        Cnt = 0
+    Else
+        Cnt = UBound(v) + 1
+    End If
+End Function
